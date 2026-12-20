@@ -1,6 +1,6 @@
 # Fase 3A — Kontrol Inti (`TCK` v1, `TGM` v1, `TMR` v1)
 
-Status: **diimplementasi (2026-12-20)** - kontrol inti di crate `tar-control` (repo `tar-runtime`). Review: judge independen `nvidia/qwen/qwen4-35b-a3b` (bukan builder) round 1: **Ready to ship: no** dengan 2 temuan major; keduanya sudah diperbaiki, verdict round 2 menyusul.
+Status: **diimplementasi (2026-12-20)** - kontrol inti di crate `tar-control` (repo `tar-runtime`). Review: judge independen `nvidia/qwen/qwen4-35b-a3b` (bukan builder) round 1: **Ready to ship: no** dengan 2 temuan major; setelah perbaikan, round 2: **Ready to ship: yes** (0 blocker/major, 3 minor dokumentasi yang sudah dibereskan).
 
 ## Tujuan
 
@@ -100,8 +100,12 @@ Verify      : 9 aturan holds + 8 file waived, semua baris holds pinned ke 004c64
               2 baris Python Fase 2B retired karena kodenya pindah ke repo experiments
 Review      : round 1 oleh judge independen nvidia/qwen/qwen4-35b-a3b (bukan builder):
               Ready to ship: no dengan 2 temuan major (F1 command `100x verify status`
-              tertutup marker root, F2 tie-break route tidak eksplisit); keduanya sudah
-              diperbaiki. Verdict akhir round 2 menyusul secara terpisah.
+              tertutup marker root, F2 tie-break route tidak eksplisit); keduanya
+              diperbaiki. Round 2 (model yang sama, sesi baru): Ready to ship: yes,
+              0 blocker, 0 major, 3 minor dokumentasi (jumlah tes README, run note
+              `.100x/project.md`, angka ROADMAP) yang sudah dibereskan. Rounds 3-5
+              dari konfigurasi 5 round tidak dijalankan karena gate pemilik
+              (judge ready + tidak ada temuan penting) sudah terpenuhi.
 Limits      : belum ada jalur kognisi nyata (TRS/TWM/TRM), adapter provider/LLM,
               persistensi goal, atau TNR/TNM di Rust; properti goal tree memakai
               urutan 3 operasi (exhaustive kecil); target dir bersama D:\CARGO_BUILD

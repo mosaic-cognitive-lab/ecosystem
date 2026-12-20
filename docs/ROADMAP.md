@@ -39,7 +39,7 @@ flowchart LR
 - Ringkasan hasil & review: [STATUS-PHASE-2B.md](STATUS-PHASE-2B.md), [REVIEW-PHASE-2B.md](REVIEW-PHASE-2B.md). Total: **34 tes Rust + 30 tes Python** lulus, `python scripts/check_phase2b.py` 4/4.
 
 ## Fase 3 — Kontrol & Tiga Jalur Kognisi *(selaras M4–M6 di Profil C)*
-- **Irisan 3A - Kontrol inti (selesai 2026-12-20):** crate `tar-control` di repo [`tar-runtime`](https://github.com/mosaic-cognitive-lab/tar-runtime) berisi `TCK` v1 (policy immutable default-deny, registry modul + lifecycle, routing tiga jalur), `TGM` v1 (goal/sub-goal, prioritas, progres), `TMR` v1 (katalog spesialis + seleksi resource deterministik), dan `ControlPlane` terintegrasi; 25 tes + 3 properti. Desain dan evidence: [PHASE-3A-CONTROL-CORE.md](PHASE-3A-CONTROL-CORE.md). Status review tetap `UNREVIEWED`.
+- **Irisan 3A - Kontrol inti (selesai 2026-12-20):** crate `tar-control` di repo [`tar-runtime`](https://github.com/mosaic-cognitive-lab/tar-runtime) berisi `TCK` v1 (policy immutable default-deny, registry modul + lifecycle, routing tiga jalur), `TGM` v1 (goal/sub-goal, prioritas, progres), `TMR` v1 (katalog spesialis + seleksi resource deterministik), dan `ControlPlane` terintegrasi; 27 tes + 3 properti. Desain dan evidence: [PHASE-3A-CONTROL-CORE.md](PHASE-3A-CONTROL-CORE.md). Review: judge independen `nvidia/qwen/qwen4-35b-a3b` round 1 tidak siap, setelah perbaikan round 2 menyatakan siap (3 minor dokumentasi sudah dibereskan).
 - Berikutnya: `TCK`/`TGM`/`TMR` diperluas, `TRS` (aturan cepat di A/B + TinyML di B), `TWM` (prediksi laten / JEPA di C), `TRM` (reasoning iteratif + `TNR`/`TNM` di C/D).
 - Adapter provider eksternal/LLM di belakang batas *untrusted data* + outbox `InvocationId` idempoten (M6).
 
