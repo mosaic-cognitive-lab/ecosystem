@@ -1,0 +1,194 @@
+﻿# ADR-021: Semantik Kegagalan dan Pemulihan TGM (Fase 3B)
+
+Status: **Proposed** (draf untuk review bersama; bukan keputusan binding)
+
+## Konteks
+
+Temuan judge independen round 1 (Fase 3A) F9: perilaku `TGM::fail` terhadap child goals belum ditentukan dengan jelas. Dokumen desain Fase 3A (`ecosystem/docs/PHASE-3A-CONTROL-CORE.md`, "Perilaku v1") mendokumentasikan: "`TGM::fail` tidak mengkaskade child (child tetap bisa diselesaikan sendiri)".
+
+Desain v1 saat ini (crate `tar-control`, modul `tgm`):
+
+- `GoalState { Pending, Active, Done, Failed }`; `Done` dan `Failed` adalah terminal.
+- Operasi: `create_goal`, `add_subgoal(parent, priority)`, `set_priority`, `start` (`Pending -> Active`), `set_progress` (0-100, non-terminal), `complete` (butuh semua child terminal), `fail` (dari state non-terminal), `get`, `next_ready`.
+- `add_subgoal` hanya diizalkan di bawah parent yang ada dan non-terminal.
+- `complete(parent)` memerlukan semua child terminal (bukan hanya non-terminal); child boleh `Done` maupun `Failed`.
+- `next_ready` memilih goal non-terminal tanpa child non-terminal, urutan prioritas turun lalu `GoalId` terkecil.
+
+Pertanyaan terbuka (F9) yang menyentuh semantik lifecycle, propagasi kegagalan, retry, cancellation, dan recovery:
+
+1. Cascade policy: apakah kegagalan parent otomatis mempengaruhi descendant?
+2. Status dan kepemilikan child saat parent gagal.
+3. Retry policy: apakah goal yang `Failed` dapat di-retry?
+4. Cancellation: apakah ada operasi membatalkan goal yang sedang dikerjakan?
+5. Recovery: bagaimana goal yang gagal dapat dipulihkan?
+
+Dokumen ini mengemukakan opsi, menganalisis trade-off, dan menyarankan keputusan awal, tetapi tidak mengunci sampai diuji.
+
+## Batasan dan Prinsip yang Berlaku (v1, tidak berubah)
+
+- Prinsip eksplisit: tidak ada transformasi tersembunyi; setiap perubahan state harus lewat operasi eksplisit.
+- Prinsip hierarki: TGM mengelola lifecycle tiap goal, tetapi tidak boleh mengambil keputusan kebijakan (cascade/block) untuk goal turunannya secara diam-diam; setiap dampak harus eksplisit (opsi + aturan transisi).
+- Prinsip deterministik: urutan pemilihan (`next_ready`) selalu tie-break eksplisit (prioritas turun, `GoalId` terkecil).
+- Batasan kapasitas tetap (const generic, zero-heap) dan `#![forbid(unsafe_code)]` tidak berubah.
+- `tar-core` dan `tar-edge-c3` tidak diubah pada irisan ini.
+
+## Opsi yang Dipertimbangkan
+
+### Opsi A - Cascade policy (kegagalan parent terhadap descendant)
+
+- **A1 (Cascade):** `fail(parent)` otomatis menandai semua descendant `Failed`.
+- **A2 (Tidak cascade, perilaku v1):** `fail(parent)` tidak mengubah state descendant; child tetap berjalan mengikuti lifecycle sendiri.
+- **A3 (Block):** `fail(parent)` membuat descendant tidak dapat start/complete (mis. state `Blocked`), tetapi state-nya tidak berubah menjadi `Failed`.
+
+Trade-off:
+
+| Opsi | Kelebihan | Kekurangan |
+| :--- | :--- | :--- |
+| A1 | Invariant sederhana; tidak ada child "orphan" di bawah parent gagal | Membatalkan pekerjaan child yang mungkin sudah berjalan; bertentangan dengan filosofi eksplisit/tidak tersembunyi |
+| A2 | Perilaku minimal; cocok sistem terdistribusi (child independent) | Perlu aturan status eksplisit agar tidak ambigu |
+| A3 | Mengontrol child dengan state baru | Membutuhkan state baru (`Blocked`), menyempitkan enum `GoalState`; kompleksitas |
+
+### Opsi B - Status dan kepemilikan child saat parent gagal
+
+- **B1 (State tetap):** child tetap dalam state sendiri (`Pending`/`Active`/`Done`/`Failed`), kecuali jika opsi A1 dipilih.
+- **B2 (State baru):** penambahan state `Blocked` untuk child yang berada di bawah parent terminal `Failed`.
+
+Trade-off:
+
+| Opsi | Kelebihan | Kekurangan |
+| :--- | :--- | :--- |
+| B1 | Tidak perlu perubahan enum state; perilaku v1 dipertahankan | Status "di bawah parent gagal" tidak terukur secara eksplisit |
+| B2 | Status eksplisit terukur | Enum `GoalState` bertambah; perlu aturan transisi baru |
+
+### Opsi C - Retry policy (goal `Failed` dapat di-retry?)
+
+- **C1 (Tidak ada retry):** `Failed` adalah terminal; tidak ada operasi untuk mengembalikan ke `Pending`/`Active`.
+- **C2 (Retry eksplisit):** ada operasi eksplisit (mis. `retry(id)` atau transisi `Failed -> Pending`) untuk memungkinkan pengulangan, dengan syarat yang ditentukan.
+- **C3 (Retry otomatis):** scheduler memicu retry otomatis, belum relevan karena belum ada scheduler integrasi di Fase 3B.
+
+Trade-off:
+
+| Opsi | Kelebihan | Kekurangan |
+| :--- | :--- | :--- |
+| C1 | Sederhana; terminal immutable konsisten dengan v1 | Tidak ada jalur untuk kegagalan sementara |
+| C2 | Memberi kontrol penuh; eksplisit | Perlu aturan (siapa yang memutuskan, kapan, apakah ancestor ikut) |
+| C3 | Coba otomatis | Masalah timing; tidak dapat diuji tanpa scheduler |
+
+### Opsi D - Cancellation
+
+- **D1 (Tidak ada):** tidak ada operasi membatalkan goal `Pending`/`Active`.
+- **D2 (Cancel):** operasi `cancel(id)` dengan state baru atau transisi langsung ke terminal.
+
+Trade-off:
+
+| Opsi | Kelebihan | Kekurangan |
+| :--- | :--- | :--- |
+| D1 | Scope terbatas; fase berfokus pada kegagalan | Tidak ada mekanisme hentikan yang bersih |
+| D2 | Memberi kontrol; perlu state baru | Semantik baru; perlu aturan terhadap child dan recovery |
+
+### Opsi E - Recovery
+
+- **E1 (Tidak ada):** goal `Failed` tidak dapat dipulihkan kecuali C2 dipilih.
+- **E2 (Recovery via retry):** jika C2 dipilih, recovery adalah retry dari root yang gagal; subtree ikut di-restart sesuai aturan baru.
+
+Trade-off:
+
+| Opsi | Kelebihan | Kekurangan |
+| :--- | :--- | :--- |
+| E1 | Minimal; fase berfokus pada kegagalan | Tidak ada jalur pemulihan |
+| E2 | Memberi recovery end-to-end | Kompleks; interaksi dengan A, B, C harus didefinisikan bersama |
+
+## Keputusan yang Disarankan (Proposed)
+
+Rekomendasi awal (tidak final, untuk review):
+
+1. **A2 (Tidak cascade)** - `fail(parent)` tidak mengubah state descendant. Alasan: selaras dengan perilaku v1 yang sudah didokumentasikan; cocok untuk sistem terdistribusi; mempertahankan prinsip eksplisit.
+2. **B1 (Status tetap)** - child tetap dalam state sendiri. Aturan yang ditambahkan (tidak mengubah enum): (i) `add_subgoal` tetap hanya diizinkan di bawah parent non-terminal (sudah ada); (ii) `complete(child)` dan `start(child)` tidak memerlukan kondisi pada parent; (iii) `next_ready` tetap mengabaikan status parent (kecuali jika A1 dipilih nanti).
+3. **C1 (Tidak ada retry)** - `Failed` tetap terminal; tidak ada operasi retry di Phase 3B. Opsi C2 boleh dilihat kembali di fase berikutnya dengan kriteria eksplisit.
+4. **D1 (Tidak ada cancellation)** - scope Phase 3B tetap pada kegagalan; cancellation ditinjau di fase berikutnya.
+5. **E1 (Tidak ada recovery otomatis)** - recovery hanya mungkin lewat keputusan C2 yang dipilih kemudian.
+
+Catatan: Opsi A1/B2/C2/D2/E2 dikatakan opsional dan memerlukan riset lebih lanjut (perubahan enum state, aturan transisi, dan properti uji).
+
+## Model State (State-Transition Diagram)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> Active : start()
+    Active --> Done : complete()
+    Pending --> Done : complete()
+    Pending --> Failed : fail()
+    Active --> Failed : fail()
+    Done --> [*]
+    Failed --> [*]
+```
+
+Transisi yang sudah ada (v1):
+
+- `start`: `Pending -> Active` (hanya dari `Pending`).
+- `complete`: dari state non-terminal (`Pending` atau `Active`) -> `Done`, dengan syarat semua child terminal.
+- `fail`: dari state non-terminal (`Pending` atau `Active`) -> `Failed`.
+- `Done` dan `Failed` terminal: tidak ada transisi dari terminal.
+
+## Aturan Parent-Child (hasil diskusi)
+
+Aturan yang berlaku untuk setiap opsi (wajib):
+
+1. `add_subgoal(parent, priority)` mensyaratkan `parent` ada dan non-terminal.
+2. `complete(id)` mensyaratkan semua child terminal (bukan hanya non-terminal).
+3. `next_ready` memilih goal non-terminal tanpa child non-terminal; urutan prioritas turun lalu `GoalId` terkecil.
+4. Id parent < id child (acyclic) - enforce oleh konstruksi.
+
+Aturan tambahan yang diusulkan (bersifat proposal, bergantung pada opsi dipilih):
+
+- Jika **A1** dipilih: `fail(parent)` otomatis mengembalikan semua descendant (secara transitif) ke `Failed`.
+- Jika **A3** dipilih: child dengan ancestor terminal `Failed` tidak dapat `start`/`complete`.
+- Jika **B2** dipilih: state `Blocked` harus didefinisikan dan aturan transisinya ditentukan.
+- Jika **C2** dipilih: transisi `Failed -> Pending` harus eksplisit, hanya sekali per unit kegagalan, dan harus menentukan status subtree.
+- Jika **D2** dipilih: state baru untuk cancel harus didefinisikan dan aturan terhadap child.
+
+## Invariants yang Harus Berlaku (kandidat)
+
+Invariant wajib (berlaku untuk setiap opsi):
+
+- `progress` selalu dalam `0..=100`; goal `Done` memiliki `progress == 100`.
+- Tidak ada mutasi pada goal terminal, kecuali jika opsi C2 dipilih.
+- `add_subgoal` tidak membuat cycle (parent id < child id).
+- `next_ready` deterministik: jika ada pilihan, dipilih maksimum prioritas, lalu `GoalId` terkecil.
+
+Invariant opsional (bergantung pada opsi dipilih):
+
+- **A1:** jika ada goal `Failed`, maka tidak ada descendant non-terminal.
+- **A3:** jika ada goal `Failed`, maka child di bawah ancestor terminal `Failed` tidak boleh `start` maupun `complete`; status child tidak diubah oleh `fail(parent)`.
+- **B2:** child di bawah parent `Failed` memiliki state `Blocked`.
+- **C2:** transisi retry hanya dari `Failed` dan hanya sekali per unit kegagalan.
+
+## Konsekuensi terhadap Komponen
+
+### TGM
+
+- Pada opsi A2+B1 (disarankan): tidak ada perubahan API; perilaku v1 dipertahankan. Risiko: konsistensi antar parent/child tidak terukur secara eksplisit.
+- Jika opsi A1/B2/C2/D2 dipilih nanti: perlu penambahan enum state, operasi baru, dan properti uji (exhaustive) yang mencakup kombinasi kegagalan/retry/cancel.
+
+### TMR
+
+- Kegagalan goal tidak mengubah logika seleksi model. Namun jika opsi A1 (cascade) dipilih, model yang terikat goal gagal ikut terbebas dari selection; ini perlu diverifikasi lewat property `prop_model_selection_deterministic` pasca-perubahan.
+
+### Scheduler (kerja terkait)
+
+- `next_ready` tidak berubah pada A2+B1; pada opsi cascade/block/retry, urutan readiness dapat berubah dan harus didefinisikan (tie-break tetap eksplisit).
+
+## Risiko dan Kriteria Evaluasi
+
+Risiko utama: keputusan A1 vs A2 mempengaruhi keandalan sistem terdistribusi dan konsistensi hierarki. Kriteria untuk mengunci keputusan (setelah review bersama):
+
+1. Semua invariant wajib lulus pada eksperimen (unit + properti exhaustive) untuk setiap opsi yang dipertimbangkan.
+2. Perilaku yang dipilih didokumentasikan di `PHASE-3A-CONTROL-CORE.md` (perilaku v1 yang perlu diketahui) dan evidence record di `ecosystem`.
+3. Judge independen (Qwen4) menjalankan verifikasi ulang setelah implementasi.
+
+## Referensi
+
+- `ecosystem/docs/PHASE-3A-CONTROL-CORE.md` (desain v1 TGM)
+- `ecosystem/docs/DESIGN-DECISIONS.md` (indeks ADR)
+- Temuan judge round 1, F9 (`.100x/review/findings.md`)
