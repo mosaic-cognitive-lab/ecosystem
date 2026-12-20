@@ -1,7 +1,7 @@
 # AGENT.md — Panduan & Indeks Ekosistem Modular AI
 
 > **Satu-satunya titik masuk (`entrypoint`).** Baca file ini lebih dulu sebelum mengubah atau menambah dokumentasi maupun kode.
-> Status repositori: **Fase 2B Selesai - `tar-core` + `tar-wire` (`TCMP` + CRC32) + `tar-store-host` (Binary WAL) + `tar-edge-c3` (firmware ESP32-C3) + eksperimen `TNR`/`TNM`**.
+> Status repositori: Fase 2B dan Phase 3A selesai; Phase 3B TGM failure/recovery contract Accepted dan validasinya selesai; Phase 3C TGM production implementation berstatus guidance/proposed.
 > Sumber primer: `Ekosistem AI modular dan terdistribusi.docx`, 6 diagram di `images/`, dan spesifikasi awal TAR-0 (arsip baseline Zero C#).
 
 ## Repositori
@@ -40,6 +40,7 @@ Baca hanya dokumen yang relevan dengan tugas Anda:
 | [docs/REVIEW-PHASE-2B.md](docs/REVIEW-PHASE-2B.md) | Self-review tertulis Fase 2B dan temuan minor yang tersisa (status: UNREVIEWED, tanpa judge kedua). | Saat menilai kesiapan modul atau menambah tinjauan eksternal. |
 | [docs/EVIDENCE-BASED-RELEASE.md](docs/EVIDENCE-BASED-RELEASE.md) | Lima aturan Evidence-Based Release, template evidence record, dan baseline Fase 2B. | Sebelum merilis, melaporkan hasil, atau mengubah komponen setelah rilis. |
 | [docs/PHASE-3A-CONTROL-CORE.md](docs/PHASE-3A-CONTROL-CORE.md) | Desain dan evidence Fase 3A: crate `tar-control` (`TCK` policy/registry/routing, `TGM`, `TMR`, `ControlPlane`). | Saat melanjutkan Fase 3 atau 3A. |
+| [docs/PHASE-3C-TGM-PRODUCTION.md](docs/PHASE-3C-TGM-PRODUCTION.md) | Guidance implementasi kontrak ADR-021 ke production TGM, conformance tests, target validation, independent review, dan EBR. | Saat memulai atau menjalankan Phase 3C. |
 | [`crates/tar-core/src/lib.rs`](https://github.com/mosaic-cognitive-lab/tar-runtime/blob/main/crates/tar-core/src/lib.rs) | Inti `TAR-0` dalam **Rust `#![no_std]`** zero-dependency (`#![forbid(unsafe_code)]`). | Saat menguji atau mengembangkan runtime inti. |
 | [`crates/tar-wire/src/lib.rs`](https://github.com/mosaic-cognitive-lab/tar-runtime/blob/main/crates/tar-wire/src/lib.rs) | Codec biner `TCMP` v0.1 + CRC32 (`#![no_std]`, zero-heap) bersama untuk Host & MCU. | Saat mengirim pesan antar-node atau framing log biner. |
 | [`crates/tar-store-host/src/lib.rs`](https://github.com/mosaic-cognitive-lab/tar-runtime/blob/main/crates/tar-store-host/src/lib.rs) | `WalStore` append-only biner + CRC32 untuk Profil C (`Host`) dengan *crash recovery*. | Saat bekerja pada persistensi durabel & kompaksi di PC/RPi 5. |
