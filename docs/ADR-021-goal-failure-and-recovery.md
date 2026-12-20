@@ -51,7 +51,7 @@ Trade-off:
 ### Opsi B - Status dan kepemilikan child saat parent gagal
 
 - **B1 (State tetap):** child tetap dalam state sendiri (`Pending`/`Active`/`Done`/`Failed`); ini berlaku pada kombinasi A2 (direkomendasi). Jika opsi A1 dipilih, A1 mengatur state descendant (lihat tabel kombinasi).
-- **B2 (State baru):** penambahan state `Blocked` untuk child yang berada di bawah parent terminal `Failed`.
+- **B2 (State baru):** penambahan state `Blocked` yang ditetapkan melalui mutasi oleh kegagalan ancestor untuk child di bawah parent terminal `Failed` yang masih non-terminal.
 
 Trade-off:
 
@@ -144,7 +144,7 @@ Aturan tambahan yang diusulkan (bersifat proposal, bergantung pada opsi dipilih)
 
 - Jika **A1** dipilih: `fail(parent)` mengembalikan descendant yang masih non-terminal menjadi `Failed` (secara transitif); descendant terminal (`Done`) tidak diubah.
 - Jika **A3** dipilih: child dengan ancestor terminal `Failed` tidak dapat `start` maupun `complete`. Konsekuensi: child yang masih `Pending` tetap `Pending` (tidak bisa `start`); child yang sudah `Active` ketika ancestor menjadi `Failed` tetap berada di state `Active` (tidak diubah oleh `fail(parent)`) dan tidak dapat `complete`; child yang sudah terminal (`Done`/`Failed`) tetap dipertahankan.
-- Jika **B2** dipilih: state `Blocked` harus didefinisikan dan aturan transisinya ditentukan.
+- Jika **B2** dipilih: state `Blocked` harus didefinisikan dan aturan transisinya ditentukan; `fail(parent)` menetapkan `Blocked` pada setiap descendant non-terminal.
 - Jika **C2** dipilih: transisi `Failed -> Pending` harus eksplisit, hanya sekali per unit kegagalan, dan harus menentukan status subtree.
 - Jika **D2** dipilih: state baru untuk cancel harus didefinisikan dan aturan terhadap child.
 
@@ -168,9 +168,9 @@ Invariant wajib (berlaku untuk setiap opsi):
 
 Invariant opsional (bergantung pada opsi dipilih):
 
-- **A1:** jika ada goal `Failed`, maka tidak ada descendant non-terminal.
+- **A1:** jika goal `G` berubah menjadi `Failed` melalui cascade (A1), maka setiap descendant `G` yang masih non-terminal pada momen `fail()` dipanggil telah berubah menjadi `Failed`; descendant `G` yang sudah terminal pada momen itu tidak diubah.
 - **A3:** jika ada goal `Failed`, maka child di bawah ancestor terminal `Failed` tidak boleh `start` maupun `complete`; status child tidak diubah oleh `fail(parent)`.
-- **B2:** child di bawah parent `Failed` memiliki state `Blocked`.
+- **B2:** jika opsi B2 dipilih, setiap descendant di bawah parent terminal `Failed` yang masih non-terminal ditetapkan state `Blocked` melalui mutasi eksplisit oleh kegagalan ancestor; descendant terminal (`Done`) tidak diubah.
 - **C2:** transisi retry hanya dari `Failed` dan hanya sekali per unit kegagalan. Satu unit kegagalan didefinisikan sebagai satu periode di mana goal berada di state `Failed`; setelah `retry`, goal harus melewati siklus `Pending -> Active -> (Done | Failed)` sebelum dapat di-retry lagi.
 
 ## Konsekuensi terhadap Komponen
