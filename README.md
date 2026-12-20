@@ -51,6 +51,8 @@ Detail, template evidence record, dan baseline Fase 2B ada di [docs/EVIDENCE-BAS
 | [docs/REVIEW-PHASE-2B.md](docs/REVIEW-PHASE-2B.md) | Self-review tertulis Fase 2B dan temuan yang tersisa. |
 | [docs/EVIDENCE-BASED-RELEASE.md](docs/EVIDENCE-BASED-RELEASE.md) | Lima aturan Evidence-Based Release, template evidence record, dan baseline Fase 2B. |
 | [docs/PHASE-3C-TGM-PRODUCTION.md](docs/PHASE-3C-TGM-PRODUCTION.md) | Guidance Phase 3C untuk implementasi kontrak TGM ke kode produksi dan validasi EBR. |
+| [docs/PHASE-3C-BASELINE-GAP.md](docs/PHASE-3C-BASELINE-GAP.md) | Baseline dan gap analysis Stage 0 Phase 3C (Gate 0 diterima). |
+| [docs/PHASE-3C-CLOSURE.md](docs/PHASE-3C-CLOSURE.md) | Closure record Phase 3C: SHA merge, verdict review, disposisi minor findings, hasil validasi. |
 
 ## Lihat dalam 10 detik
 
