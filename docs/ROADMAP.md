@@ -8,7 +8,7 @@ Peta jalan ini menyelaraskan evolusi ekosistem [TCS × DCS × TAR](ARCHITECTURE.
 flowchart LR
     F0["Fase 0: Docs & Review Gambar (SELESAI)"] --> F1["Fase 1: tar-core no_std (SELESAI)"]
     F1 --> F2["Fase 2: wire + WAL + tar-edge-c3 + TNR/TNM (2B SELESAI)"]
-    F1 --> F3["Fase 3: Kontrol & 3 Jalur Kognisi"]
+    F1 --> F3["Fase 3: Fondasi Kontrol (3A selesai, 3B kontrak, 3C TGM produksi)"]
     F2 --> F4["Fase 4: Distribusi DCS (Gateway + ESP32)"]
     F3 --> F4
     F4 --> F5["Fase 5: TCL / RSI & Collective Learning"]
@@ -38,10 +38,14 @@ flowchart LR
   - Sisa riset: sensor ADC nyata, tulis flash dari firmware, dan eksperimen TNR/TNM dengan model terlatih/data eksternal.
 - Ringkasan hasil & review: [STATUS-PHASE-2B.md](STATUS-PHASE-2B.md), [REVIEW-PHASE-2B.md](REVIEW-PHASE-2B.md). Total: **34 tes Rust + 30 tes Python** lulus, `python scripts/check_phase2b.py` 4/4.
 
-## Fase 3 — Kontrol & Tiga Jalur Kognisi *(selaras M4–M6 di Profil C)*
-- **Irisan 3A - Kontrol inti (selesai 2026-12-20):** crate `tar-control` di repo [`tar-runtime`](https://github.com/mosaic-cognitive-lab/tar-runtime) berisi `TCK` v1 (policy immutable default-deny, registry modul + lifecycle, routing tiga jalur), `TGM` v1 (goal/sub-goal, prioritas, progres), `TMR` v1 (katalog spesialis + seleksi resource deterministik), dan `ControlPlane` terintegrasi; 27 tes + 3 properti. Desain dan evidence: [PHASE-3A-CONTROL-CORE.md](PHASE-3A-CONTROL-CORE.md). Review: judge independen `nvidia/qwen/qwen4-35b-a3b` round 1 tidak siap, setelah perbaikan round 2 menyatakan siap (3 minor dokumentasi sudah dibereskan).
-- Berikutnya: `TCK`/`TGM`/`TMR` diperluas, `TRS` (aturan cepat di A/B + TinyML di B), `TWM` (prediksi laten / JEPA di C), `TRM` (reasoning iteratif + `TNR`/`TNM` di C/D).
-- Adapter provider eksternal/LLM di belakang batas *untrusted data* + outbox `InvocationId` idempoten (M6).
+## Fase 3 — Fondasi Kontrol & TGM Produksi
+
+Fase 3 dipisahkan menjadi fondasi kontrol, penetapan kontrak TGM, dan implementasi produksi. Jalur kognisi nyata bukan bagian otomatis dari penyelesaian TGM.
+
+- **Irisan 3A — Kontrol inti (selesai):** crate `tar-control` berisi `TCK` v1, `TGM` v1, `TMR` v1, dan `ControlPlane`. Desain dan evidence: [PHASE-3A-CONTROL-CORE.md](PHASE-3A-CONTROL-CORE.md). Implementasi dan review 3A tercatat di repo `tar-runtime`.
+- **Irisan 3B — Kontrak kegagalan/pemulihan TGM (desain dan validasi selesai; penutupan dinyatakan pemilik proyek):** ADR-021 berstatus Accepted dengan keputusan A2+B1+C1+D1+E1. Artinya parent failure tidak cascade, child mempertahankan lifecycle sendiri, `Failed` terminal, tanpa retry, cancellation, atau automatic recovery. Validasi Phase 3B mencakup eksperimen host, RISC-V, ESP-EMU, dan bukti hardware fisik **ESP32-C3**. Bukti hardware ini spesifik untuk C3; board ESP32 lain belum termasuk klaim verifikasi. [ADR-021](https://github.com/mosaic-cognitive-lab/ecosystem/blob/fase-3b-tgm-design/docs/ADR-021-goal-failure-and-recovery.md) · [Phase 3B spec](https://github.com/mosaic-cognitive-lab/tar-runtime/blob/fase-3b-tgm-design/crates/tar-control/PHASE-3B-SPEC.md) · [Phase 3B hardware evidence](https://github.com/mosaic-cognitive-lab/tar-runtime/commit/b647a32da111b1566c240de64a13ce6536d18929).
+- **Irisan 3C — TGM Production Implementation (direncanakan):** implementasikan kontrak Phase 3B ke kode produksi TGM, ubah tes eksperimen yang relevan menjadi permanent conformance tests terhadap production code, lalu validasi host/target dan lakukan independent review. Panduan normatif pekerjaan: [PHASE-3C-TGM-PRODUCTION.md](PHASE-3C-TGM-PRODUCTION.md).
+- **Batas arsitektur:** Phase 3C tidak membangun `TRS`, `TWM`, `TRM`, atau arsitektur kognitif baru. Discovery dan keputusan arsitektur kognitif harus menjadi proyek/milestone terpisah.
 
 ## Fase 4 — Distribusi DCS (`TAR-Server` Gateway + `TAR-Edge` ESP32) *(selaras M7)*
 - **Profil A (`ESP32-C3`):** `tar-edge-c3` sudah ada (TRS + alert TCMP + `SleepUntil` + RTC Deep Sleep, UART, tanpa jaringan); sisa untuk Fase 4: `sequential-storage` (flash), `MQTT`/ESP-NOW, dan sensor nyata.
