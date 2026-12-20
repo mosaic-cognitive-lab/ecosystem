@@ -50,7 +50,7 @@ flowchart TD
 | **`TCL`** (*Tiny Continual Learning*) | Adaptasi/RSI terkontrol dari pengalaman tervalidasi dengan **versioning & rollback**. | **C, D** | Prinsip ditetapkan; kriteria validasi & batas *immutable* TBD (Fase 5). |
 
 ### 3.1 Hasil Terukur Fase 2B ([`tnr_tnm/results.md`](https://github.com/mosaic-cognitive-lab/experiments/blob/main/tnr_tnm/results.md), seed 0..4, 30 tes `unittest`)
-- **TNR kapasitas:** recall 1.000 untuk 2/4/8/16 slot (`dim=32`); overload 2x turun ke 0.500 (slot ring menimpa pola lama). Footprint logis `slots*dim*4 + 2*slots` byte (mis. 4 slot = 532 byte).
+- **TNR kapasitas:** recall 1.000 untuk 2/4/8/16 slot (`dim=32`); overload 2x turun ke 0.500 (slot ring menimpa pola lama). Footprint logis `slots*dim*4 + slots*4 + slots*1` byte - matriks float32 + gate float32 + occupancy bool (mis. 4 slot x 32 dimensi = 512 + 16 + 4 = 532 byte).
 - **TNR gating:** gate 0.1 mempertahankan target (akurasi 1.000); gate 1.0 menimpa target (0.000).
 - **TNM prediksi:** akurasi 0.995 (min 0.992, max 1.000) vs baseline uniform 0.0417; rata-rata 21.6 entri jarang dari 576 (density 0.037); 173 byte logis vs 2.304 byte matriks dense (vocab 24).
 - **TNM lupa:** decay 0.75 + prune 0.03 menghapus semua entri pada langkah 20 (akurasi 1.000 → 0.000); decay 0.95 mempertahankan 16 entri, akurasi 1.000, retained mass 0.2146 pada langkah 30.

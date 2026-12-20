@@ -19,8 +19,8 @@ Status review: **UNREVIEWED**. `100x review-call --json` mengembalikan `via: non
 
 - `cargo test --workspace`: 34 tes lulus (7 + 4 + 3 + 14 + 6).
 - `cargo check -p tar-edge-c3 --target riscv32imc-unknown-none-elf`: lulus.
-- `python scripts/check_phase2b.py`: 4 dari 4 cek lulus di monorepo kerja; di repo `tar-runtime` sendiri 3 dari 3 cek lulus dengan langkah tes Python `[skip]` (repo `experiments` terpisah).
-- `python -m unittest discover -s experiments/tnr_tnm/tests` (monorepo) / `python -m unittest discover -s tnr_tnm/tests` (repo experiments): 30 tes lulus.
+- `python scripts/check_phase2b.py`: 4 dari 4 cek lulus di workspace integrasi historis (monorepo); di repo `tar-runtime` sendiri 3 dari 3 cek lulus dengan langkah tes Python `[skip]` (repo `experiments` terpisah).
+- `python -m unittest discover -s experiments/tnr_tnm/tests` (workspace integrasi historis/monorepo) / `python -m unittest discover -s tnr_tnm/tests` (repo experiments): 30 tes lulus.
 - `100x verify status`: 8 `holds`, 8 file waived.
 - `100x shots demo.html --label pass-3 --matrix standard`: 0 broken, 0 weak, 0 info pada 6 viewport; matriks final 15 viewport, 0 broken/weak/info.
 - Byte-equality: sampel README edge, digest README, dan `<pre>` di `demo.html` sama dengan stdout nyata.

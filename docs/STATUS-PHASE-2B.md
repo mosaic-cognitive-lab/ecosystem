@@ -39,7 +39,7 @@ Rincian gerbang per fase ada di [ROADMAP.md](ROADMAP.md); keputusan ada di [DESI
 
 - `cargo test --workspace`: 34 lulus, 0 gagal.
 - `cargo check -p tar-edge-c3 --target riscv32imc-unknown-none-elf`: lulus.
-- `python scripts/check_phase2b.py` (dari root repo `tar-runtime`): 3 dari 3 cek lulus (Rust workspace, properti edge, cek RISC-V); langkah tes Python ditandai `[skip]` karena repo `experiments` terpisah. Di monorepo kerja (dengan `experiments/tnr_tnm/tests` tersedia): 4 dari 4 lulus.
+- `python scripts/check_phase2b.py` (dari root repo `tar-runtime`): 3 dari 3 cek lulus (Rust workspace, properti edge, cek RISC-V); langkah tes Python ditandai `[skip]` karena repo `experiments` terpisah. Di workspace integrasi historis/monorepo (dengan `experiments/tnr_tnm/tests` tersedia): 4 dari 4 lulus.
 - `cargo run -q -p tar-edge-c3 --example edge_demo`: 10 sampel, 2 alert, 2 frame TCMP 88 byte ter-decode, `SleepUntil` pulih lintas restart.
 
 ### Python (`experiments`)
@@ -60,7 +60,7 @@ Detail: [`tnr_tnm/results.md`](https://github.com/mosaic-cognitive-lab/experimen
 - Setiap aturan membunuh **1 dari 1** cacat tertanam (100%); output mutasi di `verify/mutation/`, run gagal di `verify/red/`, edit cacat di `verify/edits/`.
 - **8 file waived** (glue/presentasi, bukan logika state): `examples/edge_demo.rs`, `src/bin/firmware.rs`, `src/lib.rs`, `src/trace.rs`, `experiments/tnr_tnm/__init__.py`, `run_experiments.py`, `scripts/check_phase2b.py`, `scripts/render_demo.py`.
 
-> Catatan: ledger berasal dari monorepo kerja; dua baris Python menunjuk path `experiments/tnr_tnm/...` yang di repo `experiments` menjadi `tnr_tnm/...`.
+> Catatan: ledger berasal dari workspace integrasi historis (monorepo); dua baris Python menunjuk path `experiments/tnr_tnm/...` yang di repo `experiments` menjadi `tnr_tnm/...`.
 
 ## Bukti Hardware & Emulator
 

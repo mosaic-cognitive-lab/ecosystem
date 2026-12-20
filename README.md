@@ -67,15 +67,15 @@ python tnr_tnm/run_experiments.py --format digest
 
 ## Struktur Workspace Kerja
 
-Ketiga repo dikelola terpisah dan di-clone berdampingan di workspace lokal (`Mosaic-Cognitive-Lab`):
+Workspace pengembangan lama berupa monorepo dan hanya dipertahankan sebagai **workspace integrasi historis** (arsip; lihat ADR-018). **Workspace standar sekarang** terdiri dari **tiga repository Git independen yang berdampingan** di folder induk `Mosaic-Cognitive-Lab`:
 
 ```text
-ecosystem/      -> dokumen, images/, status & review
-tar-runtime/    -> workspace Rust, firmware, verify/, scripts/, demo.html
-experiments/    -> tnr_tnm/
+ecosystem/      -> repo dokumen, images/, status & review
+tar-runtime/    -> repo workspace Rust, firmware, verify/, scripts/, demo.html
+experiments/    -> repo tnr_tnm/
 ```
 
-Monorepo lama hanya diarsipkan; perubahan baru dilakukan di repo masing-masing dan di-push ke `main` agar selalu sinkron dengan GitHub.
+Setiap folder adalah clone repo GitHub sendiri dengan remote dan branch `main` masing-masing. Perubahan baru dilakukan di repo yang relevan lalu di-push ke `main` agar selalu sinkron; jangan membuat satu Git repo besar lagi untuk ketiga folder ini.
 
 ## Lisensi
 

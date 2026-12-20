@@ -45,7 +45,7 @@ Baca hanya dokumen yang relevan dengan tugas Anda:
 | [`crates/tar-edge-c3/README.md`](https://github.com/mosaic-cognitive-lab/tar-runtime/blob/main/crates/tar-edge-c3/README.md) | Library `#![no_std]` TRS + alert TCMP + `SleepUntil` + firmware ESP32-C3 (`esp-hal 1.2.3`, feature `firmware`), bukti emulator & COM3, batas jujur. | Saat mengubah firmware, logika edge, atau menjalankan ulang uji ESP32-C3. |
 | [`experiments/tnr_tnm/README.md`](https://github.com/mosaic-cognitive-lab/experiments/blob/main/tnr_tnm/README.md) | Eksperimen PC deterministik `TNR` (matriks slot bergerbang) & `TNM` (memori asosiatif jarang + decay), tes, dan hasil terukur. | Saat menjalankan atau memperluas eksperimen memori Fase 2B. |
 
-> Cek cepat Fase 2B (di root `tar-runtime`): `python scripts/check_phase2b.py` (`--help` untuk opsi; `--verbose` untuk output penuh). Bila folder `experiments/tnr_tnm/tests` tersedia (monorepo kerja), tes Python ikut dijalankan; jika tidak, langkah itu dilewati dengan catatan.
+> Cek cepat Fase 2B (di root `tar-runtime`): `python scripts/check_phase2b.py` (`--help` untuk opsi; `--verbose` untuk output penuh). Bila folder `experiments/tnr_tnm/tests` tersedia (hanya di workspace integrasi historis/monorepo), tes Python ikut dijalankan; di workspace standar tiga repo terpisah langkah itu dilewati dengan catatan.
 
 ## Aturan Kerja Dokumentasi & Kode
 

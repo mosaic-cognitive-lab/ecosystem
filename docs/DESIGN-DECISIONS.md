@@ -26,6 +26,7 @@ Dokumen ini mencatat keputusan arsitektur mengikat (*binding*) dari dokumen sumb
 | **ADR-016** | **`tar-edge-c3`: library `#![no_std]` zero-heap + firmware `esp-hal 1.2.3` di balik feature `firmware`; alert TCMP `0x0101`; bukti emulator + COM3** | **Diterima (Fase 2B)** |
 | **ADR-017** | **Eksperimen `TNR`/`TNM` Fase 2B berupa model referensi kecil deterministik (Python stdlib + numpy), bukan jaringan terlatih** | **Diterima (Fase 2B)** |
 | **ADR-018** | **Pemisahan repositori publik: `ecosystem` (dokumen), `tar-runtime` (Rust + firmware + verifikasi), `experiments` (TNR/TNM)** | **Diterima (Fase 2B selesai)** |
+| **ADR-019** | **Evidence-Based Release: commit jelas, tes terkait commit, benchmark tetap, pemisahan hardware/emulator, validasi baru pasca-rilis** | **Diterima (Fase 2B)** |
 
 ---
 
@@ -93,12 +94,13 @@ Dokumen ini mencatat keputusan arsitektur mengikat (*binding*) dari dokumen sumb
 - **Konsekuensi:** Angka hanya berlaku untuk task sintetis ini dan bukan benchmark jaringan terlatih; footprint tidak mencakup overhead interpreter Python. Peningkatan ke model terlatih/TinyML dicatat sebagai ask berikutnya, bukan klaim Fase 2B.
 
 ## ADR-018: Pemisahan Repositori Publik (`ecosystem`, `tar-runtime`, `experiments`)
-- **Konteks:** Workspace kerja (monorepo) berisi dokumen, workspace Rust + firmware, dan eksperimen Python. Agar tersimpan rapi di org GitHub `mosaic-cognitive-lab`, isi workspace dipisah ke tiga repo sesuai tanggung jawab: visi/dokumen, runtime, dan eksperimen.
+- **Konteks:** Workspace pengembangan lama berupa monorepo (workspace integrasi historis) berisi dokumen, workspace Rust + firmware, dan eksperimen Python. Agar tersimpan rapi di org GitHub `mosaic-cognitive-lab`, isi workspace dipisah ke tiga repo sesuai tanggung jawab: visi/dokumen, runtime, dan eksperimen.
 - **Keputusan:**
   - [`ecosystem`](https://github.com/mosaic-cognitive-lab/ecosystem): `README.md`, `AGENT.md`, `docs/*.md` (termasuk status & review Fase 2B), `images/*`.
   - [`tar-runtime`](https://github.com/mosaic-cognitive-lab/tar-runtime): `Cargo.toml`, `.cargo/config.toml`, `crates/*`, `verify/*`, `scripts/check_phase2b.py`, `scripts/render_demo.py`, `demo.html`, `crates/tar-edge-c3/evidence/*`.
   - [`experiments`](https://github.com/mosaic-cognitive-lab/experiments): `tnr_tnm/*` (kode, tes, `results.json`, `results.md`, README) di root repo.
-  - Tautan antar-repo memakai URL GitHub absolut; tautan dalam satu repo tetap relatif. Workspace lokal (`Mosaic-Cognitive-Lab`) berisi tiga clone repo terpisah yang di-pull/push ke `main` masing-masing; monorepo lama hanya arsip.
+  - Tautan antar-repo memakai URL GitHub absolut; tautan dalam satu repo tetap relatif.
+  - **Workspace standar sekarang** terdiri dari tiga repository Git independen yang berdampingan di folder induk `Mosaic-Cognitive-Lab` (`ecosystem/`, `tar-runtime/`, `experiments/`), masing-masing dengan remote dan branch `main` sendiri. **Workspace monorepo lama** hanya dipertahankan sebagai *workspace integrasi historis* (arsip), bukan tempat kerja standar dan jangan dijadikan satu Git repo besar lagi.
 - **Konsekuensi:** Setiap repo dapat dikloning dan diuji mandiri: `cargo test --workspace` + `cargo check --target riscv32imc-unknown-none-elf` + `python scripts/check_phase2b.py` di `tar-runtime`; `python -m unittest discover -s tnr_tnm/tests` dan `python tnr_tnm/run_experiments.py --format digest` di `experiments`. Ledger `verify/ledger.tsv` dipertahankan sebagai catatan asli monorepo; dua baris Python menunjuk path `experiments/tnr_tnm/...` yang di repo `experiments` menjadi `tnr_tnm/...`.
 
 ## ADR-019: Evidence-Based Release sebagai Prinsip Publikasi

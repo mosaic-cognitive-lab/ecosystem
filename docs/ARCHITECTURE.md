@@ -11,7 +11,7 @@ Mengacu pada `Arsitektur-DCS.jpg` dan `TCS-Edge-Intelligence.jpg`, topologi fisi
 ```mermaid
 flowchart TD
     subgraph P1["Profil A: MCU Sensor/Refleks (ESP32-C3)"]
-        S1["Sensor Suhu / Tanah / Gerak / Getaran"] --> E1["tar-core (no_std, no-heap)\nTRS statis + Flash Log"]
+        S1["Sensor Suhu / Tanah / Gerak / Getaran"] --> E1["tar-core (no_std, no-heap)\nTRS statis + RTC Deep Sleep\nFlash Journal: planned"]
     end
 
     subgraph P2["Profil B: MCU Edge-AI (ESP32-S3 + PSRAM)"]
@@ -46,7 +46,7 @@ Sebelumnya 11 modul tampak seolah berada di semua node. Agar realistis untuk SRA
 
 | Profil | Target Hardware | Stack Inti | Modul Aktif | Sengaja Ditiadakan di Node Ini |
 | :--- | :--- | :--- | :--- | :--- |
-| **A — Edge Tiny** | **ESP32-C3** (RISC-V, ~400 KB SRAM) | Rust `#![no_std]`, zero-heap, `tar-core` | **`tar-edge-c3`**: `tar-core`, `TRS` (threshold/hysteresis), alert `TCMP`, runtime `SleepUntil`, perencana RTC Deep Sleep, UART (`esp-println`); **berikutnya**: `FlashJournal` (`sequential-storage`), adapter `MQTT`/ESP-NOW, sensor ADC | `TRM`, `TNR`, `TNM` penuh, `TCL`, `TGM` penuh, heap allocator, refleksi JSON |
+| **A — Edge Tiny** | **ESP32-C3** (RISC-V, ~400 KB SRAM) | Rust `#![no_std]`, zero-heap, `tar-core` | **`tar-edge-c3`**: `tar-core`, `TRS` (threshold/hysteresis), alert `TCMP`, runtime `SleepUntil`, perencana RTC Deep Sleep, UART (`esp-println`); **berikutnya (planned)**: `FlashJournal` (`sequential-storage`), adapter `MQTT`/ESP-NOW, sensor ADC | `TRM`, `TNR`, `TNM` penuh, `TCL`, `TGM` penuh, heap allocator, refleksi JSON |
 | **B — Edge AI** | **ESP32-S3** (Xtensa, ~512 KB SRAM ± PSRAM) | Rust `#![no_std]` (+ FFI TinyML C++ bila perlu) | Profil A + `TRS` TinyML (mis. suara/getaran), `TNM-lite` (tabel asosiatif/ring kecil), fallback lokal | `TRM` generatif besar, `TCL` training, broker MQTT, database SQL |
 | **C — Edge Gateway / Lokal** | **Raspberry Pi 5** atau **PC i5-7500 / 16 GB RAM** | Rust `std` (`TAR-Server`) + Python opsional | `TCK`, `TGM`, `TMR`, `TDE`, `TNR`, `TNM`, `TWM`, `MQTT Broker`, SQLite/WAL, Dashboard HTTP | Training LLM besar (didelegasikan ke Profil D) |
 | **D — Compute / Cloud** | Server GPU / Cloud *(opsional)* | Rust `std` + Python/C++ | `TRM` berat, submodel spesialis (`Vision`, `Language`, `Prediction`, `Coding`), `TCL` versi & evaluasi | Tidak boleh jadi syarat tunggal bagi refleks lokal node A/B |
