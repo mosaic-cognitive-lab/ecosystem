@@ -19,7 +19,7 @@ The goal is not to add new TGM features. The goal is to make the existing contra
 Use these as the source of truth:
 
 - [ADR-021 — TGM failure and recovery semantics](https://github.com/mosaic-cognitive-lab/ecosystem/blob/fase-3b-tgm-design/docs/ADR-021-goal-failure-and-recovery.md) — Accepted decision.
-- [Phase 3B implementation specification](https://github.com/mosaic-cognitive-lab/tar-runtime/blob/fase-3b-tgm-design/crates/tar-control/PHASE-3B-SPEC.md).
+- [Phase 3B implementation specification](https://github.com/mosaic-cognitive-lab/tar-runtime/blob/main/crates/tar-control/PHASE-3B-SPEC.md).
 - [Phase 3B experiment report](https://github.com/mosaic-cognitive-lab/tar-runtime/blob/fase-3b-tgm-design/PHASE-3B-EXPERIMENT-REPORT.md).
 - [Phase 3B physical ESP32-C3 evidence commit](https://github.com/mosaic-cognitive-lab/tar-runtime/commit/b647a32da111b1566c240de64a13ce6536d18929).
 
