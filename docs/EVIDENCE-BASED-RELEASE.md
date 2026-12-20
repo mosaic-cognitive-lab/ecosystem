@@ -57,3 +57,10 @@ Catatan jujur:
 - Fase 2B masih **UNREVIEWED** - review yang ada adalah self-review tertulis di [REVIEW-PHASE-2B.md](REVIEW-PHASE-2B.md), belum ada model/judge kedua.
 - Bukti hardware COM3 membuktikan cold boot dan deep-sleep wake lewat re-enumerasi USB; teks UART wake belum tertangkap. Log emulator tidak mewakili hardware.
 - Setiap perubahan setelah commit baseline di atas wajib membuat evidence record baru sesuai lima aturan di atas.
+
+## Validasi Perubahan Pasca-Baseline
+
+| Tanggal | Repo | Commit | Perubahan | Validasi |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026-12-20 | `experiments` | `f0018d7` | Koreksi rumus footprint TNR di `tnr_tnm/README.md`: gate float32 4 byte/slot, occupancy bool 1 byte/slot, total 532 byte untuk 4 x 32 | 30/30 `unittest` lulus; `run_experiments.py --quiet` sukses; `results.json`/`results.md` tidak berubah |
+| 2026-12-20 | `ecosystem` | `a323a6c` | Indeks ADR-019, Flash Journal berlabel `planned`, rumus footprint TNR di `MEMORY-MODEL.md`, penjelasan workspace integrasi historis vs workspace standar tiga repo, `AGENT.md`/status/review | Link checker 12 file OK; `git diff --check` bersih; tidak ada perubahan kode |
