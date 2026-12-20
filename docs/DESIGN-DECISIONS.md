@@ -98,8 +98,13 @@ Dokumen ini mencatat keputusan arsitektur mengikat (*binding*) dari dokumen sumb
   - [`ecosystem`](https://github.com/mosaic-cognitive-lab/ecosystem): `README.md`, `AGENT.md`, `docs/*.md` (termasuk status & review Fase 2B), `images/*`.
   - [`tar-runtime`](https://github.com/mosaic-cognitive-lab/tar-runtime): `Cargo.toml`, `.cargo/config.toml`, `crates/*`, `verify/*`, `scripts/check_phase2b.py`, `scripts/render_demo.py`, `demo.html`, `crates/tar-edge-c3/evidence/*`.
   - [`experiments`](https://github.com/mosaic-cognitive-lab/experiments): `tnr_tnm/*` (kode, tes, `results.json`, `results.md`, README) di root repo.
-  - Tautan antar-repo memakai URL GitHub absolut; tautan dalam satu repo tetap relatif. Workspace lokal tetap menjadi sumber kerja penggabungan.
+  - Tautan antar-repo memakai URL GitHub absolut; tautan dalam satu repo tetap relatif. Workspace lokal (`Mosaic-Cognitive-Lab`) berisi tiga clone repo terpisah yang di-pull/push ke `main` masing-masing; monorepo lama hanya arsip.
 - **Konsekuensi:** Setiap repo dapat dikloning dan diuji mandiri: `cargo test --workspace` + `cargo check --target riscv32imc-unknown-none-elf` + `python scripts/check_phase2b.py` di `tar-runtime`; `python -m unittest discover -s tnr_tnm/tests` dan `python tnr_tnm/run_experiments.py --format digest` di `experiments`. Ledger `verify/ledger.tsv` dipertahankan sebagai catatan asli monorepo; dua baris Python menunjuk path `experiments/tnr_tnm/...` yang di repo `experiments` menjadi `tnr_tnm/...`.
+
+## ADR-019: Evidence-Based Release sebagai Prinsip Publikasi
+- **Konteks:** Ketiga repo sudah dipublikasikan dan klaim kualitas harus dapat diaudit dari commit, tes, benchmark, dan bukti lingkungan tanpa bergantung pada narasi atau hasil dari commit lain.
+- **Keputusan:** Menerapkan lima aturan **Evidence-Based Release**: (1) source code punya commit yang jelas; (2) test results terkait dengan commit tersebut; (3) benchmark memiliki konfigurasi dan hasil tetap; (4) hardware dan emulator dibedakan; (5) setiap perubahan setelah release memiliki validasi baru. Detail, template evidence record, dan baseline Fase 2B ada di [EVIDENCE-BASED-RELEASE.md](EVIDENCE-BASED-RELEASE.md).
+- **Konsekuensi:** Setiap catatan rilis/status mencantumkan repo + commit SHA, lingkungan/perintah tes, konfigurasi benchmark, dan label hardware/emulator. Status review tetap dicatat jujur (`UNREVIEWED` sampai judge kedua ada). Commit Fase 2B menjadi baseline awal; perubahan berikutnya wajib membuat evidence record baru dan tidak mewarisi status lulus begitu saja.
 
 ---
 

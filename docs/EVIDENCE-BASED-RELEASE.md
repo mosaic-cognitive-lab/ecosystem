@@ -1,0 +1,59 @@
+# Evidence-Based Release (EBR)
+
+Prinsip Mosaic Cognitive Lab: setiap klaim bahwa sebuah komponen bekerja harus dapat ditelusuri ke bukti yang dapat diperiksa dan direproduksi. Prinsip ini berlaku untuk ketiga repo (`ecosystem`, `tar-runtime`, `experiments`) dan untuk setiap perubahan setelah rilis.
+
+## Lima Aturan
+
+### 1. Source code punya commit yang jelas
+- Setiap catatan rilis, status, atau bukti mencantumkan repo dan commit SHA (minimal 7 karakter, utamakan 40 karakter) beserta status working tree (`clean`).
+- Kode yang diuji dan commit yang diklaim harus poin yang sama; jangan melaporkan hasil dari working tree kotor atau commit lain.
+- Tag rilis bersifat opsional, tetapi bila ada harus menunjuk commit yang sama dengan bukti.
+
+### 2. Test results terkait dengan commit tersebut
+- Catat perintah, versi tool/runtime (mis. `rustc`/`cargo`, Python, numpy), target/OS, hasil lulus/gagal, dan tanggal.
+- Perintah minimum:
+  - `tar-runtime`: `cargo test --workspace`, `cargo check -p tar-edge-c3 --target riscv32imc-unknown-none-elf`, `python scripts/check_phase2b.py`.
+  - `experiments`: `python -m unittest discover -s tnr_tnm/tests`, `python tnr_tnm/run_experiments.py`.
+- Hasil tes hanya berlaku untuk commit yang disebut. Setelah commit berubah, aturan 5 berlaku.
+
+### 3. Benchmark memiliki konfigurasi dan hasil tetap
+- Seed, ukuran task, parameter, versi dependensi, dan path output harus tetap dan di-commit (contoh Fase 2B: `tnr_tnm/results.json` dan `tnr_tnm/results.md`, seed `0..4`).
+- Menjalankan ulang harus menghasilkan output identik; jika ada variasi, catat sumber variasi dan metode pengukurannya.
+- Angka tanpa konfigurasi yang dapat direproduksi tidak boleh disebut benchmark.
+
+### 4. Hardware dan emulator dibedakan
+- Setiap bukti diberi label `hardware` (board fisik dan port, mis. board ESP32-C3 di COM3) atau `emulator` (nama dan versi, mis. ESP-EMU v1.5.0).
+- Jangan memakai hasil emulator untuk mengklaim perilaku hardware, atau sebaliknya.
+- Jalur yang belum terbukti di salah satu lingkungan harus dicatat eksplisit (contoh: teks UART wake di COM3 belum tertangkap karena membuka port memicu `USB_UART_CHIP_RESET`).
+
+### 5. Setiap perubahan setelah release memiliki validasi baru
+- Perubahan apa pun setelah commit rilis - kode, konfigurasi, maupun dokumen yang mengubah klaim - wajib menjalankan ulang validasi yang relevan dan mencatat hasilnya terhadap commit baru.
+- Status "lulus" dari commit sebelumnya tidak boleh diwariskan tanpa verifikasi; bila hanya sebagian yang diuji, tulis cakupan dan risiko yang tersisa.
+- Review tetap dicatat jujur: `UNREVIEWED` (hanya self-review) sampai judge/model kedua benar-benar menjalankan review.
+
+## Template Evidence Record
+
+```text
+Commit      : <repo>@<sha> (working tree: clean)
+Scope       : <apa yang berubah / diuji>
+Tests       : <perintah> -> <jumlah lulus/gagal> (<toolchain/OS>)
+Benchmarks  : <konfigurasi/seed> -> <path hasil + hash bila ada>
+Hardware    : <board/port atau none>
+Emulator    : <nama/versi atau none>
+Verify      : <ledger/properti holds atau n/a>
+Review      : <reviewed by ... / UNREVIEWED self-review>
+Limits      : <batas jujur / hal yang belum terbukti>
+```
+
+## Baseline Awal: Fase 2B (2026-12-20)
+
+| Repo | Commit | Bukti | Lingkungan |
+| :--- | :--- | :--- | :--- |
+| `ecosystem` | `f288150` | README, AGENT, docs status & review | dokumen |
+| `tar-runtime` | `b54454c` | 34 tes Rust, 8 properti `holds`, bukti di `crates/tar-edge-c3/evidence/` | host, emulator ESP-EMU v1.5.0, hardware board COM3 |
+| `experiments` | `d603528` | 30 tes Python, `tnr_tnm/results.json` & `results.md` deterministik | host (Python 3.15.2, numpy 2.5.5) |
+
+Catatan jujur:
+- Fase 2B masih **UNREVIEWED** - review yang ada adalah self-review tertulis di [REVIEW-PHASE-2B.md](REVIEW-PHASE-2B.md), belum ada model/judge kedua.
+- Bukti hardware COM3 membuktikan cold boot dan deep-sleep wake lewat re-enumerasi USB; teks UART wake belum tertangkap. Log emulator tidak mewakili hardware.
+- Setiap perubahan setelah commit baseline di atas wajib membuat evidence record baru sesuai lima aturan di atas.

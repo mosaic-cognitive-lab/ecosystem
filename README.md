@@ -23,13 +23,25 @@ Ringkasan lengkap hasil tes dan review: [docs/STATUS-PHASE-2B.md](docs/STATUS-PH
 
 > **Catatan jujur:** belum ada model/judge kedua yang meninjau run Fase 2B. Review yang tersedia adalah *self-review* tertulis; batas ini dicatat di dokumen status dan review di atas.
 
+## Prinsip: Evidence-Based Release (EBR)
+
+Mosaic tidak hanya membangun ekosistem AI; setiap klaim bahwa komponennya bekerja harus dapat dibuktikan dan ditelusuri. Lima aturan yang mengikat:
+
+1. **Source code punya commit yang jelas** - setiap bukti/status menunjuk repo + commit SHA dan working tree bersih.
+2. **Test results terkait dengan commit tersebut** - perintah, versi tool, dan hasil lulus/gagal dicatat untuk commit yang sama.
+3. **Benchmark memiliki konfigurasi dan hasil tetap** - seed, parameter, versi, dan file hasil di-commit serta dapat direproduksi.
+4. **Hardware dan emulator dibedakan** - setiap bukti diberi label `hardware` atau `emulator`; klaim satu lingkungan tidak dipakai untuk lingkungan lain.
+5. **Setiap perubahan setelah release memiliki validasi baru** - status lulus tidak diwariskan; perubahan wajib diuji ulang dan dicatat terhadap commit baru.
+
+Detail, template evidence record, dan baseline Fase 2B ada di [docs/EVIDENCE-BASED-RELEASE.md](docs/EVIDENCE-BASED-RELEASE.md).
+
 ## Indeks Dokumen
 
 | Dokumen | Isi |
 | :--- | :--- |
 | [AGENT.md](AGENT.md) | Titik masuk tunggal, indeks dokumen, dan aturan kerja. |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Tiga lapisan, 4 profil deployment MCU-Server, 11 modul, tiga jalur kognisi. |
-| [docs/DESIGN-DECISIONS.md](docs/DESIGN-DECISIONS.md) | ADR-001 s.d. ADR-018 (bahasa, profil MCU, crate, TNR/TNM, pemisahan repo). |
+| [docs/DESIGN-DECISIONS.md](docs/DESIGN-DECISIONS.md) | ADR-001 s.d. ADR-019 (bahasa, profil MCU, crate, TNR/TNM, pemisahan repo, Evidence-Based Release). |
 | [docs/PROTOCOLS-AND-CONTRACTS.md](docs/PROTOCOLS-AND-CONTRACTS.md) | `TCMP` v0.1, trait `PersistentStore`/`Clock`, `CommitTurn`, payload alert `0x0101`. |
 | [docs/MEMORY-MODEL.md](docs/MEMORY-MODEL.md) | 5 kelas memori, budget MCU, `TNR`/`TNM`/`TCL`, hasil terukur Fase 2B. |
 | [docs/ECOSYSTEM-AND-REFERENCES.md](docs/ECOSYSTEM-AND-REFERENCES.md) | Evaluasi Rust vs C++ vs Zero C#, matriks crate `no_std`, referensi eksternal. |
@@ -37,6 +49,7 @@ Ringkasan lengkap hasil tes dan review: [docs/STATUS-PHASE-2B.md](docs/STATUS-PH
 | [docs/GLOSSARY.md](docs/GLOSSARY.md) | Glosarium akronim dan istilah. |
 | [docs/STATUS-PHASE-2B.md](docs/STATUS-PHASE-2B.md) | Hasil tes, properti, bukti hardware/emulator, milestone, dan langkah berikutnya. |
 | [docs/REVIEW-PHASE-2B.md](docs/REVIEW-PHASE-2B.md) | Self-review tertulis Fase 2B dan temuan yang tersisa. |
+| [docs/EVIDENCE-BASED-RELEASE.md](docs/EVIDENCE-BASED-RELEASE.md) | Lima aturan Evidence-Based Release, template evidence record, dan baseline Fase 2B. |
 
 ## Lihat dalam 10 detik
 
@@ -52,16 +65,17 @@ Eksperimen memori (dari repo [`experiments`](https://github.com/mosaic-cognitive
 python tnr_tnm/run_experiments.py --format digest
 ```
 
-## Struktur Folder Lokal (monorepo kerja)
+## Struktur Workspace Kerja
 
-Workspace pengembangan ini menggabungkan ketiganya agar mudah diuji bersama:
+Ketiga repo dikelola terpisah dan di-clone berdampingan di workspace lokal (`Mosaic-Cognitive-Lab`):
 
 ```text
-AGENT.md, docs/, images/        -> repo ecosystem
-crates/, verify/, scripts/,     -> repo tar-runtime
-  demo.html, Cargo.toml
-experiments/tnr_tnm/            -> repo experiments (folder tnr_tnm/)
+ecosystem/      -> dokumen, images/, status & review
+tar-runtime/    -> workspace Rust, firmware, verify/, scripts/, demo.html
+experiments/    -> tnr_tnm/
 ```
+
+Monorepo lama hanya diarsipkan; perubahan baru dilakukan di repo masing-masing dan di-push ke `main` agar selalu sinkron dengan GitHub.
 
 ## Lisensi
 
