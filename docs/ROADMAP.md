@@ -39,10 +39,8 @@ flowchart LR
 - Ringkasan hasil & review: [STATUS-PHASE-2B.md](STATUS-PHASE-2B.md), [REVIEW-PHASE-2B.md](REVIEW-PHASE-2B.md). Total: **34 tes Rust + 30 tes Python** lulus, `python scripts/check_phase2b.py` 4/4.
 
 ## Fase 3 — Kontrol & Tiga Jalur Kognisi *(selaras M4–M6 di Profil C)*
-- `TCK` v1 (lifecycle, registry, routing, *safety/policy* *immutable*).
-- `TGM` v1 (dekomposisi *sub-goal*, prioritas, progres).
-- `TMR` v1 (katalog spesialis & kebutuhan resource).
-- `TRS` (aturan cepat di A/B + TinyML di B), `TWM` (prediksi laten / JEPA di C), `TRM` (reasoning iteratif + `TNR`/`TNM` di C/D).
+- **Irisan 3A - Kontrol inti (selesai 2026-12-20):** crate `tar-control` di repo [`tar-runtime`](https://github.com/mosaic-cognitive-lab/tar-runtime) berisi `TCK` v1 (policy immutable default-deny, registry modul + lifecycle, routing tiga jalur), `TGM` v1 (goal/sub-goal, prioritas, progres), `TMR` v1 (katalog spesialis + seleksi resource deterministik), dan `ControlPlane` terintegrasi; 25 tes + 3 properti. Desain dan evidence: [PHASE-3A-CONTROL-CORE.md](PHASE-3A-CONTROL-CORE.md). Status review tetap `UNREVIEWED`.
+- Berikutnya: `TCK`/`TGM`/`TMR` diperluas, `TRS` (aturan cepat di A/B + TinyML di B), `TWM` (prediksi laten / JEPA di C), `TRM` (reasoning iteratif + `TNR`/`TNM` di C/D).
 - Adapter provider eksternal/LLM di belakang batas *untrusted data* + outbox `InvocationId` idempoten (M6).
 
 ## Fase 4 — Distribusi DCS (`TAR-Server` Gateway + `TAR-Edge` ESP32) *(selaras M7)*

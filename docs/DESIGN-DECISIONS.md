@@ -27,6 +27,7 @@ Dokumen ini mencatat keputusan arsitektur mengikat (*binding*) dari dokumen sumb
 | **ADR-017** | **Eksperimen `TNR`/`TNM` Fase 2B berupa model referensi kecil deterministik (Python stdlib + numpy), bukan jaringan terlatih** | **Diterima (Fase 2B)** |
 | **ADR-018** | **Pemisahan repositori publik: `ecosystem` (dokumen), `tar-runtime` (Rust + firmware + verifikasi), `experiments` (TNR/TNM)** | **Diterima (Fase 2B selesai)** |
 | **ADR-019** | **Evidence-Based Release: commit jelas, tes terkait commit, benchmark tetap, pemisahan hardware/emulator, validasi baru pasca-rilis** | **Diterima (Fase 2B)** |
+| **ADR-020** | **Kontrol inti Fase 3A dalam satu crate `tar-control` (`tck`/`tgm`/`tmr`/`plane`), `tar-core` tidak diubah, policy immutable default-deny** | **Diterima (Fase 3A)** |
 
 ---
 
@@ -107,6 +108,11 @@ Dokumen ini mencatat keputusan arsitektur mengikat (*binding*) dari dokumen sumb
 - **Konteks:** Ketiga repo sudah dipublikasikan dan klaim kualitas harus dapat diaudit dari commit, tes, benchmark, dan bukti lingkungan tanpa bergantung pada narasi atau hasil dari commit lain.
 - **Keputusan:** Menerapkan lima aturan **Evidence-Based Release**: (1) source code punya commit yang jelas; (2) test results terkait dengan commit tersebut; (3) benchmark memiliki konfigurasi dan hasil tetap; (4) hardware dan emulator dibedakan; (5) setiap perubahan setelah release memiliki validasi baru. Detail, template evidence record, dan baseline Fase 2B ada di [EVIDENCE-BASED-RELEASE.md](EVIDENCE-BASED-RELEASE.md).
 - **Konsekuensi:** Setiap catatan rilis/status mencantumkan repo + commit SHA, lingkungan/perintah tes, konfigurasi benchmark, dan label hardware/emulator. Status review tetap dicatat jujur (`UNREVIEWED` sampai judge kedua ada). Commit Fase 2B menjadi baseline awal; perubahan berikutnya wajib membuat evidence record baru dan tidak mewarisi status lulus begitu saja.
+
+## ADR-020: Kontrol Inti Fase 3A dalam Crate `tar-control`
+- **Konteks:** Fase 3 membutuhkan `TCK`, `TGM`, dan `TMR` sebelum tiga jalur kognisi dapat diintegrasikan, sementara `tar-core` sengaja dibekukan sebagai runtime inti zero-dependency dan `tar-edge-c3` fokus pada Profil A.
+- **Keputusan:** Tambah satu crate `crates/tar-control` di repo [`tar-runtime`](https://github.com/mosaic-cognitive-lab/tar-runtime) dengan modul `tck` (policy immutable default-deny, registry modul dengan lifecycle eksplisit, routing ke jalur `Fast`/`Predictive`/`Deliberative`), `tgm` (goal manager zero-heap: sub-goal, prioritas, progres, `next_ready` deterministik), `tmr` (katalog spesialis + pemilihan berbasis resource), dan `plane` (`ControlPlane` yang menyatukannya). Crate `#![no_std]`, zero-heap, `#![forbid(unsafe_code)]`, hanya bergantung pada `tar-core`; `tar-core` dan `tar-edge-c3` tidak diubah.
+- **Konsekuensi:** Kontrol inti dapat diuji di host dan dikompilasi untuk MCU tanpa menyentuh runtime inti atau firmware. Jalur kognisi nyata (`TRS`/`TWM`/`TRM`), adapter provider/LLM, dan persistensi goal tetap pekerjaan berikutnya. Properti baru masuk ledger `100x`; status review tetap `UNREVIEWED` sampai judge kedua ada. Detail: [PHASE-3A-CONTROL-CORE.md](PHASE-3A-CONTROL-CORE.md).
 
 ---
 
