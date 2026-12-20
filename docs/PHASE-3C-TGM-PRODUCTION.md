@@ -1,12 +1,12 @@
 # MOSAIC — Phase 3C: TGM Production Implementation
 
-**Status:** Proposed / Guidance  
+**Status:** Completed / Historical Guidance (closed 2026-12-21)  
 **Predecessor:** Phase 3B — TGM Failure and Recovery Semantics  
 **Primary implementation repository:** [`mosaic-cognitive-lab/tar-runtime`](https://github.com/mosaic-cognitive-lab/tar-runtime)  
 **Documentation repository:** [`mosaic-cognitive-lab/ecosystem`](https://github.com/mosaic-cognitive-lab/ecosystem)  
 **Implementation constraint:** Rust `#![no_std]`, fixed-capacity, zero-heap design
 
-> This document is the implementation guidance for Phase 3C. It does not authorize implementation changes by itself; first establish the production baseline and implementation gap.
+> This document records the guidance used to execute Phase 3C. The milestone is now accepted and closed; consult [PHASE-3C-CLOSURE.md](PHASE-3C-CLOSURE.md) for final outcomes and evidence.
 
 ## 1. Purpose
 
