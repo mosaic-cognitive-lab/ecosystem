@@ -10,18 +10,21 @@ Repositori ini (`ecosystem`) menyimpan visi, arsitektur, keputusan desain (ADR),
 | [`tar-runtime`](https://github.com/mosaic-cognitive-lab/tar-runtime) | Workspace Rust `#![no_std]`: `tar-core`, `tar-wire`, `tar-store-host`, `tar-edge-c3` (ESP32-C3) | [README tar-runtime](https://github.com/mosaic-cognitive-lab/tar-runtime#readme) |
 | [`experiments`](https://github.com/mosaic-cognitive-lab/experiments) | Eksperimen memori PC `TNR` / `TNM` (Python) | [README experiments](https://github.com/mosaic-cognitive-lab/experiments#readme) |
 
-## Status: Fase 2B Selesai (2026-12-20)
+## Status: Phase 3C Selesai (2026-12-21)
 
 | Milestone | Status | Bukti |
 | :--- | :--- | :--- |
-| Fase 0 - Dokumentasi & review 6 gambar | Selesai | `AGENT.md`, `docs/*.md`, `images/` |
+| Fase 0 - Dokumentasi & review gambar | Selesai | `AGENT.md`, `docs/*.md`, `images/` |
 | Fase 1 - `tar-core` Rust `#![no_std]` | Selesai | 7 tes konformansi, cek target `riscv32imc-unknown-none-elf` |
 | Fase 2A - `tar-wire` (TCMP/CRC32) + `tar-store-host` (WAL) | Selesai | 4 + 3 tes, pemulihan *tail-truncation* & kompaksi |
-| Fase 2B - `tar-edge-c3` + TNR/TNM | Selesai | 34 tes Rust, 30 tes Python, 8 properti `holds`, emulator + board COM3 |
+| Fase 2B - `tar-edge-c3` + TNR/TNM | Selesai | 34 tes Rust, 30 tes Python, 8 properti `holds`, emulator + bukti board COM3 |
+| Phase 3A - Fondasi kontrol | Selesai | 61 tes workspace, RISC-V target check, status `100x verify` |
+| Phase 3B - Kontrak kegagalan/pemulihan TGM | Selesai | ADR-021 Accepted (A2+B1+C1+D1+E1), host, RISC-V, ESP-EMU, bukti fisik ESP32-C3 |
+| Phase 3C - TGM production conformance | **Diterima & ditutup** | 9 tes konformansi permanen, 70 tes workspace, RISC-V target check, independent review; MF-01/MF-02 ditutup |
 
-Ringkasan lengkap hasil tes dan review: [docs/STATUS-PHASE-2B.md](docs/STATUS-PHASE-2B.md) dan [docs/REVIEW-PHASE-2B.md](docs/REVIEW-PHASE-2B.md).
+Ringkasan Phase 3C: [closure record](docs/PHASE-3C-CLOSURE.md), [baseline gap analysis](docs/PHASE-3C-BASELINE-GAP.md), [production conformance evidence](https://github.com/mosaic-cognitive-lab/tar-runtime/blob/main/crates/tar-control/PHASE-3C-CONFORMANCE-EVIDENCE.md).
 
-> **Catatan jujur:** belum ada model/judge kedua yang meninjau run Fase 2B. Review yang tersedia adalah *self-review* tertulis; batas ini dicatat di dokumen status dan review di atas.
+Phase 3C tidak menambahkan perubahan production pada TGM karena baseline sudah sesuai ADR-021. Deliverable-nya adalah permanent conformance tests dan EBR evidence. Validasi Phase 3C: host verified dan target build verified. Emulator dan hardware tidak diuji ulang pada fase ini; bukti hardware Phase 3B tetap spesifik untuk ESP32-C3.
 
 ## Prinsip: Evidence-Based Release (EBR)
 
@@ -41,18 +44,19 @@ Detail, template evidence record, dan baseline Fase 2B ada di [docs/EVIDENCE-BAS
 | :--- | :--- |
 | [AGENT.md](AGENT.md) | Titik masuk tunggal, indeks dokumen, dan aturan kerja. |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Tiga lapisan, 4 profil deployment MCU-Server, 11 modul, tiga jalur kognisi. |
-| [docs/DESIGN-DECISIONS.md](docs/DESIGN-DECISIONS.md) | ADR-001 s.d. ADR-019 (bahasa, profil MCU, crate, TNR/TNM, pemisahan repo, Evidence-Based Release). |
+| [docs/DESIGN-DECISIONS.md](docs/DESIGN-DECISIONS.md) | ADR-001 s.d. ADR-021 (bahasa, profil MCU, crate, TNR/TNM, EBR, dan TGM). |
 | [docs/PROTOCOLS-AND-CONTRACTS.md](docs/PROTOCOLS-AND-CONTRACTS.md) | `TCMP` v0.1, trait `PersistentStore`/`Clock`, `CommitTurn`, payload alert `0x0101`. |
-| [docs/MEMORY-MODEL.md](docs/MEMORY-MODEL.md) | 5 kelas memori, budget MCU, `TNR`/`TNM`/`TCL`, hasil terukur Fase 2B. |
+| [docs/MEMORY-MODEL.md](docs/MEMORY-MODEL.md) | 5 kelas memori, budget MCU, `TNR`/`TNM`/`TCL`, hasil terukur. |
 | [docs/ECOSYSTEM-AND-REFERENCES.md](docs/ECOSYSTEM-AND-REFERENCES.md) | Evaluasi Rust vs C++ vs Zero C#, matriks crate `no_std`, referensi eksternal. |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Peta jalan Fase 0-5 dengan gerbang milestone. |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Peta jalan Fase 0-5 dan gerbang milestone. |
 | [docs/GLOSSARY.md](docs/GLOSSARY.md) | Glosarium akronim dan istilah. |
-| [docs/STATUS-PHASE-2B.md](docs/STATUS-PHASE-2B.md) | Hasil tes, properti, bukti hardware/emulator, milestone, dan langkah berikutnya. |
+| [docs/STATUS-PHASE-2B.md](docs/STATUS-PHASE-2B.md) | Hasil tes, properti, bukti hardware/emulator, milestone. |
 | [docs/REVIEW-PHASE-2B.md](docs/REVIEW-PHASE-2B.md) | Self-review tertulis Fase 2B dan temuan yang tersisa. |
-| [docs/EVIDENCE-BASED-RELEASE.md](docs/EVIDENCE-BASED-RELEASE.md) | Lima aturan Evidence-Based Release, template evidence record, dan baseline Fase 2B. |
-| [docs/PHASE-3C-TGM-PRODUCTION.md](docs/PHASE-3C-TGM-PRODUCTION.md) | Guidance Phase 3C untuk implementasi kontrak TGM ke kode produksi dan validasi EBR. |
-| [docs/PHASE-3C-BASELINE-GAP.md](docs/PHASE-3C-BASELINE-GAP.md) | Baseline dan gap analysis Stage 0 Phase 3C (Gate 0 diterima). |
-| [docs/PHASE-3C-CLOSURE.md](docs/PHASE-3C-CLOSURE.md) | Closure record Phase 3C: SHA merge, verdict review, disposisi minor findings, hasil validasi. |
+| [docs/EVIDENCE-BASED-RELEASE.md](docs/EVIDENCE-BASED-RELEASE.md) | Lima aturan EBR, template evidence record, baseline. |
+| [docs/PHASE-3A-CONTROL-CORE.md](docs/PHASE-3A-CONTROL-CORE.md) | Desain dan evidence Fase 3A. |
+| [docs/PHASE-3C-TGM-PRODUCTION.md](docs/PHASE-3C-TGM-PRODUCTION.md) | Guidance Phase 3C (sudah dilaksanakan dan ditutup). |
+| [docs/PHASE-3C-BASELINE-GAP.md](docs/PHASE-3C-BASELINE-GAP.md) | Baseline dan gap analysis Stage 0 Phase 3C. |
+| [docs/PHASE-3C-CLOSURE.md](docs/PHASE-3C-CLOSURE.md) | Closure record Phase 3C: merge SHA, verdict review, disposisi minor findings, validasi. |
 
 ## Lihat dalam 10 detik
 
