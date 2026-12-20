@@ -28,6 +28,7 @@ Dokumen ini mencatat keputusan arsitektur mengikat (*binding*) dari dokumen sumb
 | **ADR-018** | **Pemisahan repositori publik: `ecosystem` (dokumen), `tar-runtime` (Rust + firmware + verifikasi), `experiments` (TNR/TNM)** | **Diterima (Fase 2B selesai)** |
 | **ADR-019** | **Evidence-Based Release: commit jelas, tes terkait commit, benchmark tetap, pemisahan hardware/emulator, validasi baru pasca-rilis** | **Diterima (Fase 2B)** |
 | **ADR-020** | **Kontrol inti Fase 3A dalam satu crate `tar-control` (`tck`/`tgm`/`tmr`/`plane`), `tar-core` tidak diubah, policy immutable default-deny** | **Diterima (Fase 3A)** |
+| **ADR-021** | **Semantik Kegagalan dan Pemulihan TGM (Fase 3B): tanpa cascade (A2), state tetap (B1), tanpa retry (C1), tanpa cancel (D1), tanpa recovery otomatis (E1)** | **Diterima (Fase 3B)** |
 
 ---
 
@@ -113,6 +114,13 @@ Dokumen ini mencatat keputusan arsitektur mengikat (*binding*) dari dokumen sumb
 - **Konteks:** Fase 3 membutuhkan `TCK`, `TGM`, dan `TMR` sebelum tiga jalur kognisi dapat diintegrasikan, sementara `tar-core` sengaja dibekukan sebagai runtime inti zero-dependency dan `tar-edge-c3` fokus pada Profil A.
 - **Keputusan:** Tambah satu crate `crates/tar-control` di repo [`tar-runtime`](https://github.com/mosaic-cognitive-lab/tar-runtime) dengan modul `tck` (policy immutable default-deny, registry modul dengan lifecycle eksplisit, routing ke jalur `Fast`/`Predictive`/`Deliberative`), `tgm` (goal manager zero-heap: sub-goal, prioritas, progres, `next_ready` deterministik), `tmr` (katalog spesialis + pemilihan berbasis resource), dan `plane` (`ControlPlane` yang menyatukannya). Crate `#![no_std]`, zero-heap, `#![forbid(unsafe_code)]`, hanya bergantung pada `tar-core`; `tar-core` dan `tar-edge-c3` tidak diubah.
 - **Konsekuensi:** Kontrol inti dapat diuji di host dan dikompilasi untuk MCU tanpa menyentuh runtime inti atau firmware. Jalur kognisi nyata (`TRS`/`TWM`/`TRM`), adapter provider/LLM, dan persistensi goal tetap pekerjaan berikutnya. Properti baru masuk ledger `100x`; status review tetap `UNREVIEWED` sampai judge kedua ada. Detail: [PHASE-3A-CONTROL-CORE.md](PHASE-3A-CONTROL-CORE.md).
+
+---
+
+## ADR-021: Semantik Kegagalan dan Pemulihan TGM (Fase 3B)
+- **Konteks:** Temuan judge independen round 1 (Fase 3A) F9: perilaku `TGM::fail` terhadap child goals belum ditentukan dengan jelas; desain v1 mendokumentasikan "TGM::fail tidak mengkaskade child".
+- **Keputusan:** Pilihan A2 + B1 + C1 + D1 + E1: `fail(parent)` tidak mengubah state descendant (child tetap dalam state sendiri); `Failed` tetap terminal (tanpa retry); tidak ada cancellation; tidak ada recovery otomatis. Opsi opsional (A1, B2, C2, D2, E2) ditinjau lebih lanjut; terminal immutable berlaku kecuali C2.
+- **Konsekuasi:** Perilaku v1 dipertahankan; konsistensi hierarki tidak terukur secara eksplisit tanpa opsi opsional; Fase 3B dapat mengimplementasikan semantik ini sebagai kontrak (spesifikasi di tar-runtime/crates/tar-control).
 
 ---
 

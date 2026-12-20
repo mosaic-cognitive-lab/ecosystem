@@ -1,6 +1,6 @@
 ﻿# ADR-021: Semantik Kegagalan dan Pemulihan TGM (Fase 3B)
 
-Status: **Proposed** (draf untuk review bersama; bukan keputusan binding)
+Status: **Accepted** (keputusan final; konsisten dengan invariant dan state transition v1)
 
 ## Konteks
 
