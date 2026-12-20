@@ -1,6 +1,6 @@
 # Fase 3A — Kontrol Inti (`TCK` v1, `TGM` v1, `TMR` v1)
 
-Status: **diimplementasi (2026-12-20)** - kontrol inti di crate `tar-control` (repo `tar-runtime`). Review: `UNREVIEWED` (self-review tertulis saja, belum ada judge kedua).
+Status: **diimplementasi (2026-12-20)** - kontrol inti di crate `tar-control` (repo `tar-runtime`). Review: judge independen `nvidia/qwen/qwen4-35b-a3b` (bukan builder) round 1: **Ready to ship: no** dengan 2 temuan major; keduanya sudah diperbaiki, verdict round 2 menyusul.
 
 ## Tujuan
 
@@ -34,7 +34,7 @@ Selesai bila satu crate baru lulus tes perilaku + properti, lolos cek target `ri
 ### `tck` — Tiny Cognitive Kernel
 
 - **Policy immutable:** `Policy<const MAX_RULES>` dibuat dari daftar aturan allowlist `(AgentId, CapabilityId)` sekali saat konstruksi dan tidak punya API mutasi. Default deny; aturan yang tidak ada ditolak `TarError::PermissionDenied`.
-- **Registry modul:** `ModuleRegistry<const MAX_MODULES>` menyimpan entri `{ ModuleId, CognitivePath, NodeId, ModuleState }`. `ModuleState` v1: `Enabled`, `Disabled`, `Faulted`. Registrasi duplikat ditolak `InvalidInput`; routing hanya ke modul `Enabled`, selain itu `Unavailable`.
+- **Registry modul:** `ModuleRegistry<const MAX_MODULES>` menyimpan entri `{ ModuleId, CognitivePath, NodeId, ModuleState }`. `ModuleState` v1: `Enabled`, `Disabled`, `Faulted`. Registrasi duplikat ditolak `InvalidInput`; routing hanya ke modul `Enabled` (bila beberapa modul `Enabled` pada jalur yang sama, dipilih `ModuleId` terkecil sebagai tie-break eksplisit), selain itu `Unavailable`.
 - **Routing:** `RouteRequest { agent, capability, hint }`; `RouteHint { Routine, Anticipatable, Complex }` memetakan ke `Fast`, `Predictive`, `Deliberative`. Goal opsional diberikan sebagai parameter `ControlPlane::route(request, budget, goal)`, bukan bagian `RouteRequest`, agar `tck` tidak bergantung pada `tgm`. `RouteDecision { path, model, module, node, goal }`. Pengecekan policy dilakukan sebelum lookup modul/model.
 - **Lifecycle:** transisi `Enabled -> Disabled/Faulted`, `Disabled -> Enabled`, `Faulted -> Disabled`; transisi lain ditolak `InvalidInput`.
 
@@ -57,7 +57,7 @@ Selesai bila satu crate baru lulus tes perilaku + properti, lolos cek target `ri
 
 - `ControlPlane<MAX_RULES, MAX_MODULES, MAX_GOALS, MAX_MODELS>` menyatukan `Policy`, `ModuleRegistry`, `GoalManager`, dan `ModelCatalog`.
 - `ControlPlane::route` menjalankan urutan: validasi goal (bila ada) → cek policy → pilih modul via `TCK` → pilih model via `TMR` untuk modul itu → kembalikan `RouteDecision`.
-- Perilaku v1 yang perlu diketahui: routing memilih modul `Enabled` pertama pada jalur tanpa fallback ke modul kedua; `TGM::fail` tidak mengkaskade child (child tetap bisa diselesaikan sendiri); `set_progress` memvalidasi rentang 0..=100 sebelum lookup ID.
+- Perilaku v1 yang perlu diketahui: routing memilih modul `Enabled` dengan `ModuleId` terkecil pada jalur (tie-break eksplisit) dan tidak fallback ke modul lain bila model tidak tersedia; `TGM::fail` tidak mengkaskade child (child tetap bisa diselesaikan sendiri); `set_progress` memvalidasi rentang 0..=100 sebelum lookup ID.
 - Modul kognisi nyata belum diimplementasikan; tes integrasi memakai tiga modul tiruan deterministik (fast/predictive/deliberative) dan contoh goal untuk membuktikan routing, policy, dan lifecycle bekerja bersama.
 
 ### Non-goals v1
@@ -78,23 +78,35 @@ Selesai bila satu crate baru lulus tes perilaku + properti, lolos cek target `ri
 ## Evidence Record (Fase 3A)
 
 ```text
-Commit      : tar-runtime@53532c9 (working tree: clean; kode+verify sampai 1c86387)
+Commit      : tar-runtime@ba66a0f (working tree: clean; kode+tests di 004c647,
+              ledger di-pin ke 004c647 dan di-commit di ba66a0f)
 Scope       : crate tar-control - TCK policy/registry/routing, TGM goal manager,
-              TMR model catalog, ControlPlane; tar-core dan tar-edge-c3 tidak diubah
-Tests       : cargo test --workspace -> 59 lulus, 0 gagal
-              (34 Fase 2B + 25 tar-control: 8 TCK, 7 TGM, 3 TMR, 4 plane, 3 properti)
+              TMR model catalog, ControlPlane; tar-core dan tar-edge-c3 tidak diubah.
+              Pasca-review: tie-break routing eksplisit (ModuleId terkecil),
+              clippy tar-control bersih, cargo fmt bersih, BOM/line endings dihapus
+Tests       : cargo test --workspace -> 61 lulus, 0 gagal, clean build
+              (cargo clean -p tar-control dulu; 34 Fase 2B + 27 tar-control:
+              9 TCK, 7 TGM, 3 TMR, 5 plane, 3 properti)
               cargo check -p tar-control --target riscv32imc-unknown-none-elf -> lulus
+              cargo fmt -p tar-control -- --check -> bersih
+              cargo clippy -p tar-control --all-targets -> tanpa warning tar-control
               (rustc/cargo 1.100.1, Windows, target riscv32imc-unknown-none-elf)
 Benchmarks  : tidak ada benchmark baru
 Hardware    : none
 Emulator    : none
-Verify      : 9 aturan holds + 8 file waived (3 properti tar-control baru,
-              masing-masing membunuh 1/1 cacat tertanam); 2 baris Python Fase 2B
-              retired di tar-runtime karena kodenya pindah ke repo experiments
-Review      : UNREVIEWED - self-review tertulis, belum ada model/judge kedua
+Verify      : 9 aturan holds + 8 file waived, semua baris holds pinned ke 004c647
+              (3 properti tar-control, masing-masing membunuh 1/1 cacat tertanam;
+              dijalankan dengan `100x verify status --root .` dari tar-runtime);
+              2 baris Python Fase 2B retired karena kodenya pindah ke repo experiments
+Review      : round 1 oleh judge independen nvidia/qwen/qwen4-35b-a3b (bukan builder):
+              Ready to ship: no dengan 2 temuan major (F1 command `100x verify status`
+              tertutup marker root, F2 tie-break route tidak eksplisit); keduanya sudah
+              diperbaiki. Verdict akhir round 2 menyusul secara terpisah.
 Limits      : belum ada jalur kognisi nyata (TRS/TWM/TRM), adapter provider/LLM,
-              persistensi goal, atau TNR/TNM di Rust; ledger baru mencakup 3 aturan
-              tar-control; properti goal tree memakai urutan 3 operasi (exhaustive kecil)
+              persistensi goal, atau TNR/TNM di Rust; properti goal tree memakai
+              urutan 3 operasi (exhaustive kecil); target dir bersama D:\CARGO_BUILD
+              berasal dari environment, bukan repo, sehingga provenance clean build
+              bergantung pada `cargo clean` sebelum verifikasi.
 ```
 
 Setiap perubahan setelah commit di atas wajib membuat evidence record baru sesuai [EVIDENCE-BASED-RELEASE.md](EVIDENCE-BASED-RELEASE.md).
