@@ -1,9 +1,9 @@
 # MOSAIC — Phase 3C: Baseline and Gap Analysis
 
-**Status:** Stage 0 deliverable — awaiting Gate 0 acceptance
+**Status:** Stage 0 deliverable — Gate 0 accepted; submitted for independent review
 **Guidance:** [PHASE-3C-TGM-PRODUCTION.md](PHASE-3C-TGM-PRODUCTION.md) (commit `4718b984d7b12c8f2f6b2cc562be460970961ad5`)
 **Analysis date:** 2026-12-21
-**Implementation owner acceptance:** pending
+**Implementation owner acceptance:** Gate 0 accepted 2026-12-21; submission: [ecosystem PR #1](https://github.com/mosaic-cognitive-lab/ecosystem/pull/1)
 
 ## Provenance (EBR)
 
@@ -63,11 +63,11 @@ Callers: only `tar-control` crate source and tests reference `GoalManager` (no e
 4. **G-04 (Stage 4):** independent review is still required; no second model/judge is configured. Status must remain honest — self-review is not independent review.
 5. **G-05 (Stage 5):** roadmap/status/closure records for Phase 3C must be added after acceptance; Phase 3B closure itself is not yet recorded in a milestone file.
 
-## Gate 0 request
+## Gate 0 disposition
 
-Owner to review and accept this gap analysis. On acceptance:
+Gate 0 accepted by the implementation owner on 2026-12-21. Execution:
 
-- Stage 1: record that no production diff is needed (no code change).
+- Stage 1: skipped by owner decision — no production diff needed (no code change).
 - Stage 2: add permanent production conformance tests (test-first).
 - Stage 3: rerun validation on the resulting source revision.
 - Stage 4: arrange independent review; do not label self-review as independent.
