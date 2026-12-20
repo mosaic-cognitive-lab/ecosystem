@@ -35,7 +35,7 @@ Selesai bila satu crate baru lulus tes perilaku + properti, lolos cek target `ri
 
 - **Policy immutable:** `Policy<const MAX_RULES>` dibuat dari daftar aturan allowlist `(AgentId, CapabilityId)` sekali saat konstruksi dan tidak punya API mutasi. Default deny; aturan yang tidak ada ditolak `TarError::PermissionDenied`.
 - **Registry modul:** `ModuleRegistry<const MAX_MODULES>` menyimpan entri `{ ModuleId, CognitivePath, NodeId, ModuleState }`. `ModuleState` v1: `Enabled`, `Disabled`, `Faulted`. Registrasi duplikat ditolak `InvalidInput`; routing hanya ke modul `Enabled`, selain itu `Unavailable`.
-- **Routing:** `RouteRequest { agent, capability, hint, goal: Option<GoalId> }`; `RouteHint { Routine, Anticipatable, Complex }` memetakan ke `Fast`, `Predictive`, `Deliberative`. `RouteDecision { path, model, module, node, goal }`. Pengecekan policy dilakukan sebelum lookup modul/model.
+- **Routing:** `RouteRequest { agent, capability, hint }`; `RouteHint { Routine, Anticipatable, Complex }` memetakan ke `Fast`, `Predictive`, `Deliberative`. Goal opsional diberikan sebagai parameter `ControlPlane::route(request, budget, goal)`, bukan bagian `RouteRequest`, agar `tck` tidak bergantung pada `tgm`. `RouteDecision { path, model, module, node, goal }`. Pengecekan policy dilakukan sebelum lookup modul/model.
 - **Lifecycle:** transisi `Enabled -> Disabled/Faulted`, `Disabled -> Enabled`, `Faulted -> Disabled`; transisi lain ditolak `InvalidInput`.
 
 ### `tgm` — Tiny Goal Manager
@@ -56,7 +56,8 @@ Selesai bila satu crate baru lulus tes perilaku + properti, lolos cek target `ri
 ### Integrasi
 
 - `ControlPlane<MAX_RULES, MAX_MODULES, MAX_GOALS, MAX_MODELS>` menyatukan `Policy`, `ModuleRegistry`, `GoalManager`, dan `ModelCatalog`.
-- `ControlPlane::route` menjalankan urutan: validasi goal (bila ada) → cek policy → pilih model via `TMR` → cek modul `Enabled` dan path cocok → kembalikan `RouteDecision`.
+- `ControlPlane::route` menjalankan urutan: validasi goal (bila ada) → cek policy → pilih modul via `TCK` → pilih model via `TMR` untuk modul itu → kembalikan `RouteDecision`.
+- Perilaku v1 yang perlu diketahui: routing memilih modul `Enabled` pertama pada jalur tanpa fallback ke modul kedua; `TGM::fail` tidak mengkaskade child (child tetap bisa diselesaikan sendiri); `set_progress` memvalidasi rentang 0..=100 sebelum lookup ID.
 - Modul kognisi nyata belum diimplementasikan; tes integrasi memakai tiga modul tiruan deterministik (fast/predictive/deliberative) dan contoh goal untuk membuktikan routing, policy, dan lifecycle bekerja bersama.
 
 ### Non-goals v1
