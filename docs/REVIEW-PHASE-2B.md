@@ -4,6 +4,7 @@ Status review: **UNREVIEWED**. `100x review-call --json` mengembalikan `via: non
 
 ## Catatan tata kelola (audit P2)
 
+- **Dua status dipisah** di [PHASE-2B-REVIEW-ARTIFACT.md](PHASE-2B-REVIEW-ARTIFACT.md): *Technical / Evidence Assessment = READY WITH MINOR FINDINGS* dan *Governance Review Status = UNREVIEWED — independent governance closure pending*. Penilaian teknis tidak mengubah status menjadi ACCEPTED/CLOSED.
 - Status review tetap **UNREVIEWED**: self-review tertulis ini belum dinilai model/judge kedua; `100x review-call --json` masih `via: none`, `configured: false`. Sesuai AGENTS.md, model judge tidak diisi tanpa persetujuan owner.
 - Rencana review independen yang **di-usulkan, belum dijalankan** ada di [INDEPENDENT-REVIEW-PLAN-PHASE2B.md](INDEPENDENT-REVIEW-PLAN-PHASE2B.md).
 - Verifikasi independen di Phase 3C adalah pemeriksaan **terpisah dan terbatas** hanya untuk MF-01/MF-02 (lihat [PHASE-3C-CLOSURE.md](PHASE-3C-CLOSURE.md)); itu **bukan** review Fase 2B dan tidak mengubah status UNREVIEWED di sini.
