@@ -1,101 +1,217 @@
 # ADR-023: Koordinasi sebagai Sifat Topologi, bukan Modul Kelima
 
-**Status:** **Proposed** — untuk diputuskan owner. Belum Accepted. Memproses ADR ini tidak mengotorisasi implementasi, perubahan milestone, atau perubahan ADR lain.
+**Status:** **Proposed** — untuk diputuskan owner. Belum Accepted. Memproses ADR ini tidak mengotorisasi implementasi, perubahan milestone, atau revisi ADR Accepted.
 **Candidate:** ADR-C05 dari [discovery D7](https://github.com/mosaic-cognitive-lab/ecosystem/blob/discovery/trs-twm-trm-tck-package/docs/discovery/D7-adr-candidates.md).
-**Gate 3:** B (TAR-centered) diterima sebagai fondasi; C (hierarchical edge/gateway) diterima sebagai arah. Keduanya tidak mengotorisasi modul baru.
+**Brief pemrosesan:** `ecosystem/docs/MOSAIC — ADR-C05 Processing Brief.md` (lokal, dimasukkan ke repo dalam PR ini sebagai [lampiran](./MOSAIC-ADR-C05-PROCESSING-BRIEF.md)).
+**Gate 3:** B (TAR-centered) = fondasi; C (hierarchical edge/gateway) = arah; keduanya tidak mengotorisasi modul kelima.
 **Tanggal:** 2026-12-21
 
-## Konteks
+## 1. Konteks dan masalah
 
-1. **Implementasi aktual (`[FACT-IMPL]`):** `ControlPlane::route()` sudah memilih jalur, modul, model, dan node berdasarkan policy + budget, serta mengembalikan `RouteDecision`. Koordinasi dasar sudah ada sebagai perilaku kontrol lokal — bukan sebagai modul/agent tersendiri.
-2. **ADR-022 (Accepted):** TCK tetap kapabilitas control plane di `tar-control`; "kernel" = `tar-core`. Menambah coordinator baru berisiko menggandakan wewenang `ControlPlane::route()` dan mengaburkan batas TCK.
-3. **ADR-001/002/003 (Accepted):** orkestrasi berada di `TCK`/`TGM` (ADR-001); jalur kognisi adalah kapabilitas (ADR-002); routing internal dan eksternal dibedakan, topologi hibrida dengan delegasi hierarkis (ADR-003).
-4. **Riset eksternal (`[RESEARCH]`):** R17 (gateway routing) memperingatkan SPOF/bottleneck; R18 (pub/sub) memberi buffering offline tetapi dengan caveat konsistensi; R19 (reliability) menekankan degradasi anggun dan critical path ramping. Ini **bukan** bukti MOSAIC dan bukan aturan Accepted.
-5. **Batas bukti (`[HYP]`):** D5a membuktikan hanya jalur TRS ESP32-C3 dan `ControlPlane::route()` lokal berjalan tanpa gateway. Degradasi topologi umum, broker offline, dan kepemilikan shared context (Q7) tetap hipotesis H1–H5.
-6. **Masalah:** apakah koordinasi antar-node perlu komponen kelima, atau cukup merupakan sifat topologi + routing yang sudah ada? ADR ini hanya menentukan arsitektur konseptual; tidak menambah kode.
+Pertanyaan inti: **di mana wewenang koordinasi berada di MOSAIC?** Dua kesalahan yang harus dihindari secara bersamaan:
 
-## Opsi yang Dipertimbangkan
+1. **Jangan membuat coordinator hanya karena sistem terdistribusi.** Topologi tersebar tidak otomatis menuntut komponen baru; itu dapat menambah SPOF dan duplikasi wewenang (R17/R19 `[RESEARCH]`, R2 `[HYP]`).
+2. **Jangan menganggap koordinasi selesai hanya karena `ControlPlane` memiliki `route()`.** Routing cognitive path/module/model adalah keputusan kontrol lokal; itu bukan koordinasi antar-node fisik, bukan transport, dan bukan delegasi lintas perangkat.
 
-### Opsi A — Koordinasi sebagai sifat topologi + routing yang ada
-Koordinasi muncul dari `ControlPlane::route()` dan penempatan modul per profil (ADR-012). Tidak ada komponen baru; gateway tetap berperan lewat profil C/D, bukan "koordinator" tersendiri.
+ADR ini menentukan **pemilik wewenang koordinasi dan batasnya**, bukan menambah modul. Tidak ada kode/API/protokol yang diotorisasi.
 
-### Opsi B — Dedicated coordinator service
-Sebuah service/agent baru yang secara eksplisit bertugas mengoordinasi node. Perlu didefinisikan wewenang atas lifecycle, state, dan delegasi.
+## 2. Audit baseline (source-backed)
 
-### Opsi C — Hierarchical gateway controller
-Gateway (Profil C) menjadi controller hierarkis untuk node A/B, dengan kewenangan koordinasi dan state bersama. Ini bukan service lepas, tetapi peran yang melekat pada profil C.
+Source revision: `mosaic-cognitive-lab/tar-runtime` `main` @ `bdc3733af60eb5e46ff82667a0a750f094b9819e`, working tree bersih saat audit.
 
-## Konsekuensi per Opsi
+| Komponen / simbol | File | Perilaku saat ini | Pemilik state | Input → output | Lokasi | Label |
+|---|---|---|---|---|---|---|
+| `Policy<N>::is_allowed` | `crates/tar-control/src/tck.rs` | Allowlist statis, default-deny, tanpa mutator | `Policy` (lokal) | `(AgentId, CapabilityId)` → `bool` | lokal, dapat dikompilasi MCU | `[FACT-IMPL]` |
+| `ModuleState {Enabled, Disabled, Faulted}` | `tck.rs` | Lifecycle modul dengan transisi eksplisit | `ModuleRegistry` | `set_state` → `Result` | lokal | `[FACT-IMPL]` |
+| `ModuleEntry {module, path, node, state}` | `tck.rs` | Satu instance modul pada satu `NodeId` | `ModuleRegistry` | `register` → `Result` | lokal (data statis) | `[FACT-IMPL]` |
+| `ModuleRegistry::route(path)` | `tck.rs` | Memilih `ModuleEntry` `Enabled` dengan `ModuleId` terkecil untuk satu `CognitivePath` | `ModuleRegistry` | `CognitivePath` → `ModuleEntry` / `Unavailable` / `NotFound` | lokal | `[FACT-IMPL]` |
+| `ControlPlane::route(...)` | `crates/tar-control/src/plane.rs` | Cek goal non-terminal → policy → `modules.route` → `models.select`; mengembalikan `RouteDecision` | `ControlPlane` (pinjaman registry/catalog) | `RouteRequest + ResourceBudget + Option<GoalId>` → `RouteDecision` | lokal | `[FACT-IMPL]` |
+| `RouteDecision.node` | `plane.rs:117` | **Diambil dari `ModuleEntry.node` yang didaftarkan secara statis**; bukan hasil negosiasi/penemuan node | `ModuleRegistry` | `NodeId` | lokal (identitas) | `[FACT-IMPL]` |
+| `NodeId(pub u16)` | `crates/tar-core/src/types.rs:16` | Identitas numerik saja; **tidak ada tipe `Location`, alamat, atau transport** | tidak ada (tipe nilai) | — | lintas profil sebagai identifier | `[FACT-IMPL]` |
+| `GoalManager` / ADR-021 | `tgm.rs` | A2+B1+C1+D1+E1: tanpa cascade, child state tetap, `Failed` terminal | `GoalManager` | `fail/start/complete/next_ready` | lokal | `[FACT-ADR]` + `[FACT-IMPL]` |
+| `ModelCatalog::select` | `tmr.rs` | Memilih specialist berdasar path/capability/budget | `ModelCatalog` | → `Specialist` | lokal | `[FACT-IMPL]` |
+| TRS ESP32-C3 | `tar-edge-c3` evidence | Refleks lokal terverifikasi di board COM3 tanpa gateway | `ReflexEngine` | sampel → alert TCMP | Profil A | `[FACT-IMPL]` + physical hardware verified (Phase 3B) |
+
+**Temuan audit penting:** tidak ada kode yang mengirim pesan ke `NodeId`, tidak ada transport, tidak ada `Location`, dan tidak ada pemanggil `ControlPlane::route()` di luar tes. `RouteDecision.node` adalah **label identitas statis**, bukan bukti koordinasi node fisik. Dengan demikian, klaim "koordinasi sudah selesai karena `ControlPlane` punya routing" **tidak dapat diterima**; klaim "perlu coordinator baru karena sistem terdistribusi" juga **tidak dapat diterima** tanpa analisis di bawah.
+
+## 3. Pemisahan tanggung jawab (jangan digabung)
+
+| Tanggung jawab | Definisi | Status di MOSAIC |
+|---|---|---|
+| Keputusan koordinasi | Siapa yang menentukan node/service mana yang bertugas untuk suatu pekerjaan lintas-node | **Belum ada** `[HYP]` — `RouteDecision.node` bukan ini |
+| Keputusan routing | Memilih path/modul/model dalam satu proses kontrol | **Ada** `[FACT-IMPL]` — `ControlPlane::route()` |
+| Eksekusi kognisi | Menjalankan TRS/TWM/TRM | Sebagian ada (TRS) `[FACT-IMPL]`; TWM/TRM = capability/service `[FACT-ADR]` Gate 3 |
+| Lifecycle goal | Status dan transisi goal | **Ada** `[FACT-ADR]` ADR-021 |
+| Mutasi state | Perubahan eksplisit pada goal/modul | **Ada** `[FACT-IMPL]`; wajib eksplisit `[FACT-ADR]` ADR-021 |
+| Pengiriman transport | Mengirim/menerima pesan antar-node | **Tidak ada** `[HYP]` — tidak ada kode transport di `tar-control` |
+
+Enam tanggung jawab ini tidak boleh digabung hanya karena suatu hari diimplementasikan dalam satu proses.
+
+## 4. Opsi yang Dipertimbangkan
+
+- **A — Koordinasi sebagai sifat topologi + routing yang ada.** Wewenang koordinasi tidak menjadi komponen baru; muncul dari `ControlPlane::route()` dan penempatan modul per profil ADR-012. Tidak ada modul kelima.
+- **B — Dedicated coordinator service.** Service/agent baru dengan wewenang eksplisit atas koordinasi lintas-modul/lintas-node; perlu didefinisikan state ownership, lifecycle, failure behavior, dan hubungannya dengan `ControlPlane`.
+- **C — Hierarchical gateway controller.** Gateway Profil C menjadi controller untuk node A/B dan layanan upstream; bukan service lepas, melainkan peran profil. Perlu didefinisikan apa yang tetap lokal dan apa yang terjadi saat gateway unavailable.
+- **D — Kombinasi terikat (opsional).** Misalnya A untuk routing lokal + C untuk koordinasi gateway, dengan batas wewenang eksplisit. Hanya dipertimbangkan jika A/C sendiri tidak cukup; bukan default.
+
+## 5. Kriteria keputusan (12 poin brief)
+
+| # | Kriteria | A | B | C |
+|---|---|---|---|---|
+| 1 | Authority & responsibility boundaries | Tidak ada wewenang baru; batas `ControlPlane` tetap | Perlu wewenang baru; berisiko duplikat | Wewenang melekat pada peran gateway, bukan modul baru |
+| 2 | Goal ownership & state mutation | `GoalManager` tetap pemilik; ADR-021 utuh | Perlu aturan agar coordinator tidak memutasi goal diam-diam | Sama seperti A, selama gateway bukan pemilik goal |
+| 3 | Node identity & location | `NodeId` statis cukup sebagai label | Perlu definisi `Location`/alamat `[HYP]` | `NodeId` + profil C sebagai pengelompokan `[HYP]` |
+| 4 | Internal vs external routing | Internal saja; eksternal belum ada | Harus memisahkan keduanya secara eksplisit | Eksternal menjadi tanggung jawab gateway `[HYP]` |
+| 5 | Event/message flow & transport | Belum ada transport `[HYP]` | Perlu desain transport + idempotency | Perlu desain transport; offline behavior `[HYP]` |
+| 6 | Gateway availability / SPOF | Tidak bergantung gateway untuk refleks lokal | Berisiko SPOF bila semua lewat coordinator | Gateway bisa SPOF; ADR-012 mensyaratkan A/B aman offline |
+| 7 | Offline & degraded | Hanya TRS lokal terverifikasi (D5a); sisanya `[HYP]` | `[HYP]` tanpa bukti | `[HYP]` tanpa bukti |
+| 8 | Timeout/retry/duplicate/stale/idempotency | Belum didefinisikan `[HYP]` | Wajib didefinisikan sebelum layak | Wajib didefinisikan sebelum layak |
+| 9 | Resource cost C3/S3/gateway/server | Nol tambahan | Tambahan resource tidak terukur `[HYP]` | Tambahan di gateway; D6 memberi batas vendor, bukan ukuran MOSAIC |
+| 10 | Testability & EBR | sudah diuji (67→70 tes Phase 3B/3C) | Butuh test suite baru; belum ada | Butuh multi-node E2E; belum ada |
+| 11 | Kesesuaian ADR Accepted | Sesuai semua | Perlu rekonsiliasi ADR-001/003/020/022 | Sesuai ADR-003/012/022 dengan batas tegas |
+| 12 | Kompleksitas & extensibility | Paling rendah | Paling tinggi | Menengah; tumbuh bila delegasi ditambah |
+
+Tidak ada opsi yang terbukti secara eksperimen untuk koordinasi lintas-node; semua baris No. 3–8 untuk opsi B/C adalah `[HYP]` atau `[INF]`.
+
+## 6. Konsekuensi per Opsi
 
 ### Opsi A — sifat topologi + routing
 
 | Aspek | Dampak |
 |---|---|
-| Struktur & tanggung jawab komponen | Tidak ada pemilik baru; `tck`/`plane` tetap router/policy; node A/B mempertahankan otonomi lokal; gateway C/D tetap host kapabilitas. |
-| ADR Accepted | ADR-001/002/003/012/020/021/022 tetap konsisten; tidak ada ADR yang perlu direvisi. |
-| Deployment profile | TCK di Profil C sesuai ADR-012; kompilasi MCU bukan bukti pemakaian di A/B; tidak ada syarat gateway untuk refleks lokal. |
-| Dokumentasi & terminologi | "Koordinasi" dijelaskan sebagai sifat topologi di `ARCHITECTURE.md`/`GLOSSARY.md`; bukan modul baru. |
+| Struktur & tanggung jawab | Tidak ada pemilik baru; `tck`/`plane` tetap router/policy; node A/B otonom; C/D host capability. |
+| ADR Accepted | ADR-001/002/003/012/020/021/022 tetap konsisten; tidak ada revisi. |
+| Deployment profile | TCK di Profil C (ADR-012); kompilasi MCU bukan bukti pemakaian A/B. |
+| Dokumentasi & terminologi | "Koordinasi" = sifat topologi, bukan modul; TCK = control plane (ADR-022). |
 | Kode/API/dependency | **Nol perubahan.** |
-| Masih tidak diputuskan | Q7 (shared context), Q5 (safe-bounded set), dan validasi H1–H5; ADR ini tidak menjawabnya. |
+| Masih tidak diputuskan | Q7 (shared context), Q5 (safe-bounded set), H1–H5; ADR ini tidak menjawabnya. |
 
 ### Opsi B — dedicated coordinator service
 
 | Aspek | Dampak |
 |---|---|
-| Struktur & tanggung jawab komponen | Komponen baru mengambil alih sebagian wewenang `ControlPlane::route()`; berisiko duplikasi kepemilikan lifecycle/state; R2 SPOF menjadi perhatian nyata `[HYP]`. |
-| ADR Accepted | ADR-001 (orkestrasi di `TCK`/`TGM`) perlu rekonsiliasi; ADR-003 (routing internal vs eksternal) perlu batas baru; ADR-022 berisiko dilanggar bila coordinator mengubah state tanpa mutasi eksplisit; ADR-021 tidak boleh dinegosiasi. |
-| Deployment profile | Membutuhkan penempatan baru di profil mana pun; gateway dapat menjadi required path — bertentangan dengan ADR-012 ("node A/B tetap aman saat gateway offline") tanpa bukti baru. |
-| Dokumentasi & terminologi | Perlu definisi "coordinator" di glosarium, indeks modul, dan batas TCK vs coordinator. |
-| Kode/API/dependency | Akan memerlukan modul/service baru, API, state ownership, dan test suites — **tidak diotorisasi** oleh ADR ini. |
-| Masih tidak diputuskan | Wewenang lifecycle/state, mekanisme SPOF, API, dependency, dan bukti resource; semua tetap `[HYP]`. |
+| Struktur & tanggung jawab | Wewenang baru berisiko duplikasi `ControlPlane::route()`; SPOF (R2 `[HYP]`); harus memisahkan 6 tanggung jawab di §3. |
+| ADR Accepted | ADR-001 (orkestrasi di `TCK`/`TGM`) perlu rekonsiliasi; ADR-003 (routing internal/eksternal) perlu batas; ADR-022 berisiko dilanggar; ADR-021 tidak boleh dinegosiasi. |
+| Deployment profile | Penempatan baru; gateway dapat menjadi required path → bertentangan dengan ADR-012 tanpa bukti. |
+| Dokumentasi & terminologi | Perlu definisi "coordinator", batas TCK vs coordinator, glosarium, indeks modul. |
+| Kode/API/dependency | Modul/service baru, API, state ownership, transport, test suite — **tidak diotorisasi**. |
+| Masih tidak diputuskan | Wewenang lifecycle/state, SPOF, API, dependency, resource, semua `[HYP]`. |
 
 ### Opsi C — hierarchical gateway controller
 
 | Aspek | Dampak |
 |---|---|
-| Struktur & tanggung jawab komponen | Gateway Profil C menjadi controller untuk A/B; node tetap otonom untuk refleks; coordinator bukan service lepas melainkan peran profil. |
-| ADR Accepted | ADR-003 (delegasi hierarkis) didukung; ADR-012 diperkuat; ADR-001/002/020/021/022 tetap konsisten bila wewenang dibatasi pada koordinasi, bukan mutasi kognisi. |
-| Deployment profile | Selaras dengan ADR-012 (C mengoordinasi A/B); konsekuensi offline bergantung pada hipotesis H1–H5 — gateway unavailable tidak boleh dianggap terverifikasi. |
-| Dokumentasi & terminologi | "Gateway controller" perlu dibedakan dari "TCK control plane"; tidak boleh disebut kernel (ADR-022). |
-| Kode/API/dependency | **Nol perubahan untuk ADR ini**; implementasi di masa depan tetap membutuhkan desain dan otorisasi terpisah. |
-| Masih tidak diputuskan | Kepemilikan shared context (Q7), delegasi timeout/stale result, dan validasi D5a H1–H5. |
+| Struktur & tanggung jawab | Gateway Profil C mengoordinasi A/B; node tetap otonom untuk refleks; bukan service lepas. |
+| ADR Accepted | ADR-003/012/022 didukung bila wewenang dibatasi pada koordinasi; ADR-001/002/020/021 tidak berubah. |
+| Deployment profile | Selaras ADR-012; offline behavior masih `[HYP]` (D5a H1–H5). |
+| Dokumentasi & terminologi | "Gateway controller" dibedakan dari "TCK control plane"; tidak disebut kernel (ADR-022). |
+| Kode/API/dependency | **Nol perubahan untuk ADR ini**; implementasi masa depan tetap butuh otorisasi terpisah. |
+| Masih tidak diputuskan | Q7, timeout/stale result, dan validasi H1–H5. |
 
-## Rekomendasi (bukan keputusan)
+### Opsi D — kombinasi terikat (A+C)
 
-Saya mengusulkan **Opsi A**, dengan Opsi C sebagai penguatan arah hierarchical yang sudah diterima Gate 3, hanya jika owner ingin menyatakan peran gateway secara eksplisit. Opsi B tidak disarankan tanpa desain, bukti SPOF, dan otorisasi terpisah. Rekomendasi ini **bukan** keputusan.
-
-## Hubungan Ringkas dengan ADR Accepted
-
-| ADR | Hubungan |
+| Aspek | Dampak |
 |---|---|
-| ADR-001 | Orkestrasi di `TCK`/`TGM`; A/C konsisten, B perlu rekonsiliasi. |
-| ADR-002 | Jalur kognisi adalah kapabilitas; A/C tidak mengubahnya. |
-| ADR-003 | Routing internal vs eksternal dibedakan; A/C selaras, B perlu batas baru. |
-| ADR-012 | Profil A/B/C/D; A/C konsisten; B berisiko melanggar otonomi A/B saat gateway offline. |
-| ADR-016 | `tar-edge-c3` tetap di Profil A; tidak berubah di semua opsi. |
-| ADR-019 | EBR: semua klaim di ADR ini berlabel `[FACT-IMPL]`/`[RESEARCH]`/`[HYP]`. |
-| ADR-020 | `tar-control` dengan `tck`/`plane`; A/C konsisten, B berisiko duplikasi. |
-| ADR-021 | Mutasi eksplisit TGM; A/C konsisten, B wajib mempertahankannya. |
-| ADR-022 | TCK = control plane; A/C konsisten, B berpotensi melanggar. |
+| Struktur & tanggung jawab | Routing lokal tetap A; koordinasi gateway mengikuti C dengan batas eksplisit. |
+| ADR Accepted | Sama seperti A+C pada ADR-022; tidak ada revisi ADR Accepted. |
+| Deployment profile | A/B lokal + C koordinator; kompilasi MCU bukan bukti pemakaian A/B. |
+| Dokumentasi & terminologi | Perlu narasi "routing lokal vs koordinasi gateway" di `ARCHITECTURE.md`. |
+| Kode/API/dependency | **Nol perubahan untuk ADR ini.** |
+| Masih tidak diputuskan | Q7, H1–H5, dan mekanisme delegasi utilities tidak dibahas di sini. |
 
-## Referensi ADR-021 (permanen, dapat diaudit)
+## 7. Topology comparison (textual flow)
 
-- [ADR-021 @ commit `a18ba49d369d151365a7a55f9173f8d0304db1f1`](https://github.com/mosaic-cognitive-lab/ecosystem/blob/a18ba49d369d151365a7a55f9173f8d0304db1f1/docs/ADR-021-goal-failure-and-recovery.md), blob `957a83d2ce0a2ad5ec81f761da55d70add20c41f`, **Accepted**, semantik **A2+B1+C1+D1+E1**.
-- Catatan: `DESIGN-DECISIONS.md` di `main` tidak memuat ADR-021; rujukan permanen di atas yang berlaku.
+```
+A (topology property):
+  node A/B: sensor -> TRS -> alert lokal        [FACT-IMPL]
+  ControlPlane::route() -> path/module/model/node(label statis) [FACT-IMPL]
+  koordinasi lintas-node: TIDAK ADA KODE       [HYP]
+
+B (dedicated coordinator):
+  node A/B -> coordinator -> node/target       [HYP, menderita SPOF R2]
+
+C (hierarchical gateway):
+  node A/B -> gateway(C) -> optional server(D) [HYP untuk transport & offline]
+  node A/B tetap refleks lokal saat gateway down [FACT-IMPL hanya untuk TRS]
+```
+
+Diagram ini konseptual; bukan desain protokol atau API.
+
+## 8. Responsibility / authority matrix
+
+| Responsibility | Pemilik saat ini | Pemilik usulan A | Pemilik usulan B | Pemilik usulan C |
+|---|---|---|---|---|
+| Policy allowlist | `Policy` `[FACT-IMPL]` | `Policy` | `Policy` | `Policy` |
+| Module lifecycle | `ModuleRegistry` `[FACT-IMPL]` | `ModuleRegistry` | coordinator (baru) `[HYP]` | `ModuleRegistry` + gateway role `[HYP]` |
+| Goal lifecycle | `GoalManager` `[FACT-ADR]` | `GoalManager` | harus tetap `GoalManager` | `GoalManager` |
+| Path/module/model routing | `ControlPlane` `[FACT-IMPL]` | `ControlPlane` | coordinator + `ControlPlane` | `ControlPlane` + gateway `[HYP]` |
+| Node selection (label) | `ModuleEntry.node` `[FACT-IMPL]` | statis | dinamis `[HYP]` | profil C `[HYP]` |
+| Cross-node coordination | **tidak ada** `[HYP]` | sifat topologi | coordinator service | gateway controller |
+| Transport delivery | **tidak ada** `[HYP]` | tidak ditambah | perlu desain `[HYP]` | perlu desain `[HYP]` |
+
+## 9. Accepted ADR compatibility matrix
+
+| ADR | A | B | C | D (A+C) |
+|---|---|---|---|---|
+| ADR-001 (TCS/DCS/TAR) | konsisten | rekonsiliasi | konsisten | konsisten |
+| ADR-002 (3 jalur) | konsisten | rekonsiliasi | konsisten | konsisten |
+| ADR-003 (topologi hibrida) | konsisten | perlu batas routing | konsisten, sesuai delegasi hierarkis | konsisten |
+| ADR-012 (profil A/B/C/D) | konsisten | berisiko melanggar otonomi offline | konsisten | konsisten |
+| ADR-016 (`tar-edge-c3`) | tidak berubah | tidak berubah | tidak berubah | tidak berubah |
+| ADR-019 (EBR) | label jelas | klaim `[HYP]` | klaim `[HYP]` | label jelas |
+| ADR-020 (`tar-control`) | konsisten | duplikasi risiko | konsisten | konsisten |
+| ADR-021 (TGM A2+B1+C1+D1+E1) | konsisten | wajib dipertahankan | konsisten | konsisten |
+| ADR-022 (TCK = control plane) | konsisten | berisiko | konsisten bukan kernel | konsisten |
+
+## 10. Evidence & assumption register
+
+| ID | Pernyataan | Label | Sumber / batas |
+|---|---|---|---|
+| E1 | `ControlPlane::route()` memilih path/module/model dan mengembalikan `NodeId` statis | `[FACT-IMPL]` | `tar-runtime` `main` `bdc3733`, `plane.rs`, `tck.rs` |
+| E2 | Tidak ada transport/koordinasi node di `tar-control` | `[FACT-IMPL]` (absence in inspected source) | audit workspace, tidak ada pemanggil `route()` di luar tes |
+| E3 | TRS lokal berjalan tanpa gateway pada ESP32-C3 | `[FACT-IMPL]` + physical hardware verified | Phase 3B `edge-phase3b-hw-c3-com3.txt` |
+| E4 | Gateway SPOF, broker buffering, degradasi anggun | `[RESEARCH]` | R17/R18/R19; bukan bukti MOSAIC |
+| E5 | Koordinasi lintas-node, timeout/stale/idempotency | `[HYP]` | tidak ada implementasi/test MOSAIC |
+| E6 | Resource cost opsi B/C | `[HYP]` | D6 memberi spesifikasi vendor, bukan pengukuran MOSAIC |
+| E7 | TCK di Profil C, bukan A/B | `[FACT-ADR]` | ADR-012 + `ARCHITECTURE.md` |
+| E8 | Gate 3 B+C bukan otorisasi modul baru | `[FACT-ADR]` | `GATE-3-DECISION.md` di branch discovery |
+
+## 11. Rekomendasi (bukan keputusan)
+
+Saya mengusulkan **Opsi A**, dengan **Opsi D (A+C)** bila owner ingin menyatakan peran gateway secara eksplisit. **Opsi B tidak disarankan** sampai ada bukti SPOF dan desain wewenang. Rekomendasi ini selaras dengan Gate 3, tetapi **tidak membuat ADR-023 otomatis Accepted** — pemisahan review dan keputusan tetap berlaku.
+
+## 12. Non-goals & batas implementasi
+
+- Tidak menambah modul kelima, coordinator, service, atau agent baru.
+- Tidak mengubah `ControlPlane`, `TCK`, `TGM`, `TMR`, `tar-core`, `tar-edge-c3`.
+- Tidak menambah transport, protokol, wire format, `Location`, atau API.
+- Tidak mengubah roadmap, milestone, atau ADR Accepted lain.
+- Tidak mengklaim koordinasi lintas-node terverifikasi; tidak menaikkan `[HYP]` menjadi fakta.
+
+## 13. Referensi ADR-021 (permanen, dapat diaudit)
+
+- [ADR-021 @ commit `a18ba49d369d151365a7a55f9173f8d0304db1f1`](https://github.com/mosaic-cognitive-lab/ecosystem/blob/a18ba49d369d151365a7a55f9173f8d0304db1f1/docs/ADR-021-goal-failure-and-recovery.md), blob `957a83d2ce0a2ad5ec81f761da55d70add20c41f`, **Accepted**, semantik **A2+B1+C1+D1+E1**. `DESIGN-DECISIONS.md` di `main` tidak memuat ADR-021; rujukan permanen ini yang berlaku.
+
+## 14. Governance & review
+
+- Status **Proposed** sampai owner memutuskan secara eksplisit.
+- Review independen diminta **sebelum** keputusan owner; review bukan penerimaan.
+- PR ini tidak di-merge sampai keputusan owner dicatat.
+- PR #5 dan Gate 3 historis tidak diubah.
 
 ## Keputusan Owner (belum diisi)
 
 - [ ] A — koordinasi sebagai sifat topologi + routing yang ada
+- [ ] D — A+C (routing lokal + peran gateway eksplisit)
 - [ ] B — dedicated coordinator service (perlu desain lanjutan)
 - [ ] C — hierarchical gateway controller
 - [ ] Tunda / minta iterasi discovery
 
-**Catatan:** tanda centang bukan keputusan sampai owner mengisi dan status ADR diubah menjadi Accepted/Deprecated. ADR ini tidak mengubah roadmap, milestone, kode, API, dependency, firmware, atau ADR Accepted lain.
-
 ## Referensi lain
 
-- [Discovery D3 — Topology Alternatives](https://github.com/mosaic-cognitive-lab/ecosystem/blob/discovery/trs-twm-trm-tck-package/docs/discovery/D3-topology-alternatives.md)
-- [Discovery D5a — Offline Autonomy Evidence](https://github.com/mosaic-cognitive-lab/ecosystem/blob/discovery/trs-twm-trm-tck-package/docs/discovery/D5a-offline-autonomy-evidence.md)
-- [Discovery D7 — ADR Candidates](https://github.com/mosaic-cognitive-lab/ecosystem/blob/discovery/trs-twm-trm-tck-package/docs/discovery/D7-adr-candidates.md)
+- [Discovery D2](https://github.com/mosaic-cognitive-lab/ecosystem/blob/discovery/trs-twm-trm-tck-package/docs/discovery/D2-responsibility-matrix.md)
+- [Discovery D3](https://github.com/mosaic-cognitive-lab/ecosystem/blob/discovery/trs-twm-trm-tck-package/docs/discovery/D3-topology-alternatives.md)
+- [Discovery D5a](https://github.com/mosaic-cognitive-lab/ecosystem/blob/discovery/trs-twm-trm-tck-package/docs/discovery/D5a-offline-autonomy-evidence.md)
+- [Discovery D7](https://github.com/mosaic-cognitive-lab/ecosystem/blob/discovery/trs-twm-trm-tck-package/docs/discovery/D7-adr-candidates.md)
 - [Gate 3 Decision](https://github.com/mosaic-cognitive-lab/ecosystem/blob/discovery/trs-twm-trm-tck-package/docs/discovery/GATE-3-DECISION.md)
 - [ADR-022 (Accepted)](ADR-022-tck-control-plane.md)
