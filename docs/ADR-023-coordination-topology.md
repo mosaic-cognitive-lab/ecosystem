@@ -201,7 +201,9 @@ Rekomendasi awal perancang di atas adalah catatan historis. Owner kemudian secar
 
 ## 13. Referensi ADR-021 (permanen, dapat diaudit)
 
-- [ADR-021 @ commit `a18ba49d369d151365a7a55f9173f8d0304db1f1`](https://github.com/mosaic-cognitive-lab/ecosystem/blob/a18ba49d369d151365a7a55f9173f8d0304db1f1/docs/ADR-021-goal-failure-and-recovery.md), blob `957a83d2ce0a2ad5ec81f761da55d70add20c41f`, **Accepted**, semantik **A2+B1+C1+D1+E1**. `DESIGN-DECISIONS.md` di `main` tidak memuat ADR-021; rujukan permanen ini yang berlaku.
+- **Teks Accepted di `main` (provenance aktif):** blob [`beb4e7f8df8119203fb7a7d41279bd4284f3ba64`](https://github.com/mosaic-cognitive-lab/ecosystem/blob/12957039bedae46ead9705c2bf60fee771476451/docs/ADR-021-goal-failure-and-recovery.md), dipublikasikan oleh PR #10 / commit `12957039bedae46ead9705c2bf60fee771476451`. **Accepted**, semantik **A2+B1+C1+D1+E1**. `DESIGN-DECISIONS.md` di `main` kini mengindeks ADR-021 (dan ADR-023), sehingga ADR-021 dapat diaudit langsung di `main`.
+- **Provenance historis:** [ADR-021 @ commit `a18ba49d369d151365a7a55f9173f8d0304db1f1`](https://github.com/mosaic-cognitive-lab/ecosystem/blob/a18ba49d369d151365a7a55f9173f8d0304db1f1/docs/ADR-021-goal-failure-and-recovery.md), blob `957a83d2ce0a2ad5ec81f761da55d70add20c41f` (branch `fase-3b-tgm-design`) — jejak awal penetapan Accepted; teks sama secara substansi (selisih BOM menurut audit 2026-12-22). Tetap dicatat sebagai rujukan historis.
+- Koreksi 2026-12-22: pernyataan lama "`DESIGN-DECISIONS.md` di `main` tidak memuat ADR-021" tidak lagi benar setelah PR #10.
 
 ## 14. Governance & review
 

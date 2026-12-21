@@ -2,6 +2,8 @@
 
 Status: **Accepted** (keputusan final; konsisten dengan invariant dan state transition v1)
 
+**Provenance (teks Accepted di `main`):** blob [`beb4e7f8df8119203fb7a7d41279bd4284f3ba64`](https://github.com/mosaic-cognitive-lab/ecosystem/blob/12957039bedae46ead9705c2bf60fee771476451/docs/ADR-021-goal-failure-and-recovery.md), dipublikasikan oleh PR #10 / commit `12957039bedae46ead9705c2bf60fee771476451`. Commit branch `a18ba49d369d151365a7a55f9173f8d0304db1f1` (`fase-3b-tgm-design`), blob `957a83d2ce0a2ad5ec81f761da55d70add20c41f`, tetap dicatat sebagai **provenance historis** (teks sama secara substansi; selisih BOM menurut audit 2026-12-22), bukan lagi satu-satunya lokasi teks Accepted. Status dan isi keputusan tidak berubah.
+
 ## Konteks
 
 Temuan judge independen round 1 (Fase 3A) F9: perilaku `TGM::fail` terhadap child goals belum ditentukan dengan jelas. Dokumen desain Fase 3A (`ecosystem/docs/PHASE-3A-CONTROL-CORE.md`, "Perilaku v1") mendokumentasikan: "`TGM::fail` tidak mengkaskade child (child tetap bisa diselesaikan sendiri)".
