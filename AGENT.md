@@ -1,7 +1,7 @@
 # AGENT.md — Panduan & Indeks Ekosistem Modular AI
 
 > **Satu-satunya titik masuk (`entrypoint`).** Baca file ini lebih dulu sebelum mengubah atau menambah dokumentasi maupun kode.
-> Status repositori: Fase 2B, Phase 3A, Phase 3B, dan Phase 3C selesai. Phase 3C TGM production conformance resmi diterima dan ditutup pada 2026-12-21; lihat [docs/PHASE-3C-CLOSURE.md](docs/PHASE-3C-CLOSURE.md).
+> Status repositori: Fase 2B, Phase 3A, Phase 3B, dan Phase 3C selesai. Phase 3B dinyatakan ditutup oleh pemilik proyek; Phase 3C TGM production conformance resmi diterima dan ditutup pada 2026-12-21. ADR-021, ADR-022, dan ADR-023 berstatus **Accepted**; lihat [docs/PHASE-3C-CLOSURE.md](docs/PHASE-3C-CLOSURE.md) dan [docs/DESIGN-DECISIONS.md](docs/DESIGN-DECISIONS.md).
 > Sumber primer: `Ekosistem AI modular dan terdistribusi.docx`, 6 diagram di `images/`, dan spesifikasi awal TAR-0 (arsip baseline Zero C#).
 
 ## Repositori
@@ -32,11 +32,12 @@ Baca hanya dokumen yang relevan dengan tugas Anda:
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Peta jalan Fase 0–5 (diselaraskan dengan M0–M7 `tar-runtime`), status terbaru, dan kriteria selesai. | Saat merencanakan prioritas, milestone, atau tugas berikutnya. |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Arsitektur TCS × DCS × TAR, **4 profil deployment MCU→Server**, peta 11 modul, temuan 6 gambar `images/`, dan 3 jalur kognisi. | Saat merancang, memetakan batas modul, atau menyesuaikan target MCU. |
 | [docs/MEMORY-MODEL.md](docs/MEMORY-MODEL.md) | 5 kelas memori (diselaraskan dengan TAR-0), `TurnArena` Rust tanpa GC/heap, budget MCU, `TNR`, `TNM`, dan `TCL`. | Saat bekerja pada alokasi, arena, penyimpanan flash/state, atau adaptasi/RSI. |
-| [docs/DESIGN-DECISIONS.md](docs/DESIGN-DECISIONS.md) | Catatan ADR-001 s.d. ADR-019 (Rust vs C++/Zero C#, profil MCU, edge crate, ruang lingkup eksperimen TNR/TNM, pemisahan repo, Evidence-Based Release). | Sebelum mengubah prinsip inti, bahasa, atau crate inti. |
+| [docs/DESIGN-DECISIONS.md](docs/DESIGN-DECISIONS.md) | Catatan ADR-001 s.d. ADR-023 (Rust vs C++/Zero C#, profil MCU, edge crate, ruang lingkup eksperimen TNR/TNM, pemisahan repo, Evidence-Based Release, TGM, TCK control plane, koordinasi topologi). | Sebelum mengubah prinsip inti, bahasa, atau crate inti. |
 | [docs/PROTOCOLS-AND-CONTRACTS.md](docs/PROTOCOLS-AND-CONTRACTS.md) | Pemisahan identitas, `TCMP` (binary + CRC32 untuk MCU), trait `PersistentStore`/`Clock`, `CommitTurn`, `ToolRegistry`, dan delegasi `TDE`. | Saat merancang komunikasi lintas node, adapter penyimpanan, atau API runtime. |
 | [docs/ECOSYSTEM-AND-REFERENCES.md](docs/ECOSYSTEM-AND-REFERENCES.md) | Evaluasi **Rust vs C++ vs Zero C#**, matriks **crate Rust `no_std`** terverifikasi, referensi eksternal, dan visi 2030–2032. | Saat memilih crate, bahasa, adapter hardware, atau framework opsional. |
 | [docs/GLOSSARY.md](docs/GLOSSARY.md) | Glosarium singkat seluruh akronim dan istilah kunci proyek. | Saat menemukan istilah/akronim yang belum jelas. |
 | [docs/STATUS-PHASE-2B.md](docs/STATUS-PHASE-2B.md) | Milestone, hasil 34 tes Rust + 30 tes Python, 8 properti `holds`, bukti emulator/COM3, dan langkah berikutnya. | Saat melaporkan status, menyiapkan rilis, atau melanjutkan Fase 3/4. |
+| [docs/TEST-COUNT-PROVENANCE.md](docs/TEST-COUNT-PROVENANCE.md) | Asal-usul angka 61 / 67 / 70 tes, revisi dan commitnya, serta batas tes host/unit vs firmware produksi. | Saat mengutip jumlah tes atau membandingkan hasil lintas fase. |
 | [docs/REVIEW-PHASE-2B.md](docs/REVIEW-PHASE-2B.md) | Self-review tertulis Fase 2B dan temuan minor yang tersisa (status: UNREVIEWED, tanpa judge kedua). | Saat menilai kesiapan modul atau menambah tinjauan eksternal. |
 | [docs/EVIDENCE-BASED-RELEASE.md](docs/EVIDENCE-BASED-RELEASE.md) | Lima aturan Evidence-Based Release, template evidence record, dan baseline Fase 2B. | Sebelum merilis, melaporkan hasil, atau mengubah komponen setelah rilis. |
 | [docs/PHASE-3A-CONTROL-CORE.md](docs/PHASE-3A-CONTROL-CORE.md) | Desain dan evidence Fase 3A: crate `tar-control` (`TCK` policy/registry/routing, `TGM`, `TMR`, `ControlPlane`). | Saat melanjutkan Fase 3 atau 3A. |

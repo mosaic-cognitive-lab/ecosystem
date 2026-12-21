@@ -70,7 +70,7 @@ Menggabungkan dokumen sumber dan tabel organisasi di `images/Inntelligent-On-Dem
 
 | Kategori | Modul | Nama Lengkap | Peran Tim (`images/`) | Profil Minimum |
 | :--- | :--- | :--- | :--- | :--- |
-| **Kontrol** | `TCK` | Tiny Cognitive Kernel | *Team coordinator* (lifecycle, registry, routing, policy) | C (versi statis ringan di A/B) |
+| **Kontrol** | `TCK` | *Control plane* (bukan kernel kognitif; "kernel" = `tar-core`) | *Control plane*: policy, registry, routing — bukan eksekusi kognisi | C (ADR-012); kompilasi MCU bukan bukti pemakaian di A/B |
 | **Kontrol** | `TGM` | Tiny Goal Manager | *Goal and project manager* (sub-goal, prioritas, progres) | C |
 | **Eksekusi** | `TAR` | Tiny Agent Runtime | *Operations manager* (turn berbatas, kontrak, state) | **A** (`tar-core`) |
 | **Eksekusi** | `TMR` | Tiny Model Registry | *Specialist registry* (katalog model & kebutuhan resource) | C |
@@ -81,6 +81,12 @@ Menggabungkan dokumen sumber dan tabel organisasi di `images/Inntelligent-On-Dem
 | **Memori** | `TNR` | Tiny Neural RAM | *Knowledge & memory dept.* (memori kerja neural) | C |
 | **Memori** | `TNM` | Tiny Neuromorphic Memory | *Knowledge & memory dept.* (asosiatif, *sparse*, temporal) | B (`-lite`), C |
 | **Evolusi** | `TCL` | Tiny Continual Learning | *Learning & development* (adaptasi/RSI berversi & rollback) | C/D |
+
+> **Terminologi (ADR-022):** `TCK` adalah kapabilitas *control plane* di `tar-control` (policy, registry, routing), bukan "kernel kognitif". Kata "kernel" mengacu pada `tar-core`. `TCK` berada di Profil C sesuai ADR-012; keberhasilan kompilasi untuk MCU **bukan** bukti bahwa TCK dipakai di Profil A/B.
+
+### Routing lokal vs koordinasi gateway (ADR-023) `[HYP]`
+
+`ControlPlane::route()` mengambil keputusan **routing internal** — path, modul, model, dan `NodeId` statis — di dalam satu proses kontrol. Ini bukan koordinasi antar-node. Menurut Opsi D ADR-023, koordinasi lintas-node adalah **peran gateway konseptual** (Profil C), yaitu sifat topologi/deployment, bukan modul kelima dan bukan wewenang baru bagi `TCK` (tetap *control plane*, ADR-022). Mekanisme transport, identitas/lokasi, dan penanganan timeout/idempotency **belum diimplementasikan** dan berlabel `[HYP]`. Narasi ini hanya klarifikasi konseptual; tidak mengotorisasi kode, API, protokol, firmware, roadmap, atau milestone baru.
 
 ## 4. Tiga Jalur Pemrosesan & Rekonsiliasi Gambar
 

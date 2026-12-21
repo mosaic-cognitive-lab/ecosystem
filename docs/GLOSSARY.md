@@ -21,7 +21,7 @@ Daftar singkat istilah yang digunakan di seluruh dokumentasi. Untuk konteks leng
 | **TAR-0** | Tiny Agent Runtime v0 | Kontrak perilaku v0 (berasal dari baseline Zero C#, diimplementasi di `crates/tar-core` repo `tar-runtime`). | [DESIGN-DECISIONS.md](DESIGN-DECISIONS.md) |
 | **TAR-Edge** | Tiny Agent Runtime (Edge) | Profil A (ESP32-C3) dan Profil B (ESP32-S3) berbasis `tar-core` Rust `#![no_std]`. | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | **TAR-Server** | Tiny Agent Runtime (Server) | Profil C/D (Gateway RPi 5 / PC / Server) berbasis Rust `std`. | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| **TCK** | Tiny Cognitive Kernel | *Team coordinator*: lifecycle, registry, routing, resource, dan *safety/policy*. | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| **TCK** | *Control plane* (nama lama "Tiny Cognitive Kernel") | Kapabilitas *control plane* di `tar-control`: policy, registry, routing — bukan eksekusi kognisi. "Kernel" = `tar-core` (ADR-022). Berada di Profil C sesuai ADR-012; kompilasi MCU bukan bukti pemakaian di A/B. | [ADR-022-tck-control-plane.md](ADR-022-tck-control-plane.md) |
 | **TCL** | Tiny Continual Learning | *Learning & development*: adaptasi/RSI terkontrol berversi & rollback. | [MEMORY-MODEL.md](MEMORY-MODEL.md) |
 | **TCS** | Tiny Cognitive Systems | Keluarga modul kognitif dengan prinsip *intelligence on demand*. | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | **TDE** | Tiny Delegation Engine | Delegasi tugas dari node terbatas ke node lebih kuat beserta *fallback*. | [PROTOCOLS-AND-CONTRACTS.md](PROTOCOLS-AND-CONTRACTS.md) |
