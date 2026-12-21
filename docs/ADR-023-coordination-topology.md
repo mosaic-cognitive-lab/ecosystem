@@ -1,6 +1,6 @@
 # ADR-023: Koordinasi sebagai Sifat Topologi, bukan Modul Kelima
 
-**Status:** **Accepted** — owner memilih Opsi D pada 2026-12-21. Penerimaan ADR ini tidak mengonfirmasi merge PR #9 atau mengotorisasi implementasi, perubahan milestone, atau revisi ADR Accepted.
+**Status:** **Accepted** — owner memilih Opsi D pada 2026-12-21. PR #9 telah di-merge ke `main` pada commit `2642871f342f6a298c16e0f728ede19ba190355f`. Penerimaan ADR dan merge tidak mengotorisasi implementasi gateway/transport/protokol/API, perubahan roadmap/milestone, atau revisi ADR Accepted lain.
 **Candidate:** ADR-C05 dari [discovery D7](https://github.com/mosaic-cognitive-lab/ecosystem/blob/discovery/trs-twm-trm-tck-package/docs/discovery/D7-adr-candidates.md).
 **Brief pemrosesan:** `ecosystem/docs/MOSAIC — ADR-C05 Processing Brief.md` (lokal, dimasukkan ke repo dalam PR ini sebagai [lampiran](./MOSAIC-ADR-C05-PROCESSING-BRIEF.md)).
 **Gate 3:** B (TAR-centered) = fondasi; C (hierarchical edge/gateway) = arah; keduanya tidak mengotorisasi modul kelima.
@@ -207,7 +207,7 @@ Rekomendasi awal perancang di atas adalah catatan historis. Owner kemudian secar
 
 - Status **Accepted** setelah keputusan formal owner memilih Opsi D pada 2026-12-21.
 - Review independen diminta **sebelum** keputusan owner; review bukan penerimaan.
-- Status merge PR #9 **belum dikonfirmasi**; keputusan owner tidak mengonfirmasi atau mengotorisasi merge.
+- PR #9 telah **MERGED** ke `main` pada commit `2642871f342f6a298c16e0f728ede19ba190355f` (dikonfirmasi 2026-12-21). Merge tidak mengotorisasi implementasi atau perubahan milestone.
 - PR #5 dan Gate 3 historis tidak diubah.
 
 ## 15. Status review dan keputusan owner (2026-12-21)
@@ -235,10 +235,10 @@ Batas yang menyertai keputusan:
 | Keputusan arsitektur | Opsi D — routing internal di `ControlPlane`, koordinasi lintas-node sebagai peran gateway konseptual |
 | ADR-023 | **Accepted** — Opsi D dipilih secara formal oleh owner pada 2026-12-21 |
 | Catatan review Copilot | `caaf1fe` — **PASS** |
-| Merge PR #9 | **Belum dikonfirmasi** — penerimaan ADR bukan konfirmasi atau otorisasi merge |
+| Merge PR #9 | **MERGED** — `2642871f342f6a298c16e0f728ede19ba190355f` (dikonfirmasi 2026-12-21) |
 | Implementasi | **Belum diotorisasi** — kode, gateway, transport, protokol, API, dan firmware butuh otorisasi terpisah |
 
-**Pembedaan yang mengikat:** review PASS ≠ ADR Accepted ≠ merge authorized. Keputusan owner menerima ADR-023; merge dan implementasi tetap memerlukan otorisasi terpisah.
+**Pembedaan yang mengikat:** review PASS ≠ ADR Accepted ≠ otorisasi implementasi. ADR-023 diterima oleh owner dan PR #9 telah di-merge; keduanya tidak mengotorisasi implementasi gateway/transport/protokol/API maupun perubahan roadmap/milestone.
 
 Catatan E2: absensi koordinasi/transport di source yang diaudit tetap `[FACT-IMPL]` (scoped), sedangkan mekanisme topologi masa depan tetap `[HYP]`; perbaikan level bukti TRS-hardware vs `ControlPlane::route()`-host sudah diterapkan di head review di atas.
 
