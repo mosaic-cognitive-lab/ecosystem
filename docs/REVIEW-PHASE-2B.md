@@ -2,6 +2,12 @@
 
 Status review: **UNREVIEWED**. `100x review-call --json` mengembalikan `via: none`, `configured: false`. Probe langsung sebelumnya: `codex.cmd exec` macet pada `ERROR: Reconnecting... waiting for network`; `claude -p` mencetak `[claude-code:unrecognized_model] {"model":"auto","query_source":"sdk"}`. Tidak ada model kedua yang menilai run ini. Isi di bawah adalah pemeriksaan tertulis dari pembangun.
 
+## Catatan tata kelola (audit P2)
+
+- Status review tetap **UNREVIEWED**: self-review tertulis ini belum dinilai model/judge kedua; `100x review-call --json` masih `via: none`, `configured: false`. Sesuai AGENTS.md, model judge tidak diisi tanpa persetujuan owner.
+- Rencana review independen yang **di-usulkan, belum dijalankan** ada di [INDEPENDENT-REVIEW-PLAN-PHASE2B.md](INDEPENDENT-REVIEW-PLAN-PHASE2B.md).
+- Verifikasi independen di Phase 3C adalah pemeriksaan **terpisah dan terbatas** hanya untuk MF-01/MF-02 (lihat [PHASE-3C-CLOSURE.md](PHASE-3C-CLOSURE.md)); itu **bukan** review Fase 2B dan tidak mengubah status UNREVIEWED di sini.
+
 ## Klaim dua modul dan lokasi buktinya
 
 1. **Modul 1 - `crates/tar-edge-c3`** ([repo tar-runtime](https://github.com/mosaic-cognitive-lab/tar-runtime))
