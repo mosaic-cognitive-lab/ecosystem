@@ -56,22 +56,22 @@ Enam tanggung jawab ini tidak boleh digabung hanya karena suatu hari diimplement
 
 ## 5. Kriteria keputusan (12 poin brief)
 
-| # | Kriteria | A | B | C |
-|---|---|---|---|---|
-| 1 | Authority & responsibility boundaries | Tidak ada wewenang baru; batas `ControlPlane` tetap | Perlu wewenang baru; berisiko duplikat | Wewenang melekat pada peran gateway, bukan modul baru |
-| 2 | Goal ownership & state mutation | `GoalManager` tetap pemilik; ADR-021 utuh | Perlu aturan agar coordinator tidak memutasi goal diam-diam | Sama seperti A, selama gateway bukan pemilik goal |
-| 3 | Node identity & location | `NodeId` statis cukup sebagai label | Perlu definisi `Location`/alamat `[HYP]` | `NodeId` + profil C sebagai pengelompokan `[HYP]` |
-| 4 | Internal vs external routing | Internal saja; eksternal belum ada | Harus memisahkan keduanya secara eksplisit | Eksternal menjadi tanggung jawab gateway `[HYP]` |
-| 5 | Event/message flow & transport | Belum ada transport `[HYP]` | Perlu desain transport + idempotency | Perlu desain transport; offline behavior `[HYP]` |
-| 6 | Gateway availability / SPOF | Tidak bergantung gateway untuk refleks lokal | Berisiko SPOF bila semua lewat coordinator | Gateway bisa SPOF; ADR-012 mensyaratkan A/B aman offline |
-| 7 | Offline & degraded | Hanya TRS lokal terverifikasi (D5a); sisanya `[HYP]` | `[HYP]` tanpa bukti | `[HYP]` tanpa bukti |
-| 8 | Timeout/retry/duplicate/stale/idempotency | Belum didefinisikan `[HYP]` | Wajib didefinisikan sebelum layak | Wajib didefinisikan sebelum layak |
-| 9 | Resource cost C3/S3/gateway/server | Nol tambahan | Tambahan resource tidak terukur `[HYP]` | Tambahan di gateway; D6 memberi batas vendor, bukan ukuran MOSAIC |
-| 10 | Testability & EBR | sudah diuji (67→70 tes Phase 3B/3C) | Butuh test suite baru; belum ada | Butuh multi-node E2E; belum ada |
-| 11 | Kesesuaian ADR Accepted | Sesuai semua | Perlu rekonsiliasi ADR-001/003/020/022 | Sesuai ADR-003/012/022 dengan batas tegas |
-| 12 | Kompleksitas & extensibility | Paling rendah | Paling tinggi | Menengah; tumbuh bila delegasi ditambah |
+| # | Kriteria | A | B | C | D (routing internal + peran koordinator gateway; bukan A+C ADR-022) |
+|---|---|---|---|---|---|
+| 1 | Authority & responsibility boundaries | Tidak ada wewenang baru; batas `ControlPlane` tetap | Perlu wewenang baru; berisiko duplikat | Wewenang melekat pada peran gateway, bukan modul baru | Routing internal tetap di `ControlPlane`; koordinasi lintas-node = peran gateway konseptual; tidak ada modul kelima |
+| 2 | Goal ownership & state mutation | `GoalManager` tetap pemilik; ADR-021 utuh | Perlu aturan agar coordinator tidak memutasi goal diam-diam | Sama seperti A, selama gateway bukan pemilik goal | `GoalManager` tetap pemilik; gateway tidak memutasi goal (ADR-021 utuh) |
+| 3 | Node identity & location | `NodeId` statis cukup sebagai label | Perlu definisi `Location`/alamat `[HYP]` | `NodeId` + profil C sebagai pengelompokan `[HYP]` | `NodeId` statis untuk routing; peran gateway sebagai koordinator `[HYP]`, bukan implementasi |
+| 4 | Internal vs external routing | Internal saja; eksternal belum ada | Harus memisahkan keduanya secara eksplisit | Eksternal menjadi tanggung jawab gateway `[HYP]` | Internal di `ControlPlane`; eksternal menjadi peran gateway `[HYP]`; implementasi belum ada |
+| 5 | Event/message flow & transport | Belum ada transport `[HYP]` | Perlu desain transport + idempotency | Perlu desain transport; offline behavior `[HYP]` | Transport belum ada `[FACT-IMPL]` (absensi); desain masa depan `[HYP]` |
+| 6 | Gateway availability / SPOF | Tidak bergantung gateway untuk refleks lokal | Berisiko SPOF bila semua lewat coordinator | Gateway bisa SPOF; ADR-012 mensyaratkan A/B aman offline | Gateway berperan koordinator, tetapi ketersediaannya bukan syarat refleks lokal (ADR-012 `[FACT-ADR]`); degradasi `[HYP]` |
+| 7 | Offline & degraded | Hanya TRS lokal terverifikasi (D5a); sisanya `[HYP]` | `[HYP]` tanpa bukti | `[HYP]` tanpa bukti | TRS lokal terverifikasi; koordinasi saat gateway offline `[HYP]` |
+| 8 | Timeout/retry/duplicate/stale/idempotency | Belum didefinisikan `[HYP]` | Wajib didefinisikan sebelum layak | Wajib didefinisikan sebelum layak | Belum didefinisikan `[HYP]`; perlu otorisasi terpisah |
+| 9 | Resource cost C3/S3/gateway/server | Nol tambahan | Tambahan resource tidak terukur `[HYP]` | Tambahan di gateway; D6 memberi batas vendor, bukan ukuran MOSAIC | Nol tambahan untuk ADR ini; biaya implementasi gateway `[HYP]` |
+| 10 | Testability & EBR | **Tes workspace** Phase 3B/3C: 61 → 67 → 70 lulus; ini bukan pengujian multi-node | Butuh test suite baru; belum ada | Butuh multi-node E2E; belum ada | **Tes workspace** 61 → 67 → 70 lulus; **tidak ada** pengujian koordinasi lintas-node |
+| 11 | Kesesuaian ADR Accepted | Sesuai semua | Perlu rekonsiliasi ADR-001/003/020/022 | Sesuai ADR-003/012/022 dengan batas tegas | Sesuai ADR-001/002/003/012/020/021/022; ADR-022 A+C tidak berubah |
+| 12 | Kompleksitas & extensibility | Paling rendah | Paling tinggi | Menengah; tumbuh bila delegasi ditambah | Menengah; menambah peran gateway tanpa modul baru |
 
-Tidak ada opsi yang terbukti secara eksperimen untuk koordinasi lintas-node; semua baris No. 3–8 untuk opsi B/C adalah `[HYP]` atau `[INF]`.
+Angka 61 → 67 → 70 di baris 10 adalah **hasil pengujian workspace** (baseline Phase 3A, +6 eksperimen Phase 3B, +9 konformasi Phase 3C), **bukan** hasil pengujian koordinasi multi-node. Tidak ada opsi yang terbukti secara eksperimen untuk koordinasi lintas-node; semua baris No. 3–8 untuk opsi B/C/D adalah `[HYP]` atau `[INF]` kecuali absensi implementasi yang berlabel `[FACT-IMPL]` (scoped).
 
 ## 6. Konsekuensi per Opsi
 
@@ -134,21 +134,27 @@ B (dedicated coordinator):
 C (hierarchical gateway):
   node A/B -> gateway(C) -> optional server(D) [HYP untuk transport & offline]
   node A/B tetap refleks lokal saat gateway down [FACT-IMPL hanya untuk TRS]
+
+D (routing internal + peran koordinator gateway; bukan A+C ADR-022):
+  node A/B: ControlPlane::route() -> path/module/model/NodeId(statik) [FACT-IMPL, host]
+  koordinasi lintas-node: peran gateway(C) [HYP - konseptual, belum ada implementasi]
+  transport/identitas/localisasi: belum ada [FACT-IMPL absensi pada revisi bdc3733]
+ node A/B refleks lokal saat gateway down [FACT-IMPL hanya TRS C3; sisanya HYP]
 ```
 
 Diagram ini konseptual; bukan desain protokol atau API.
 
 ## 8. Responsibility / authority matrix
 
-| Responsibility | Pemilik saat ini | Pemilik usulan A | Pemilik usulan B | Pemilik usulan C |
-|---|---|---|---|---|
-| Policy allowlist | `Policy` `[FACT-IMPL]` | `Policy` | `Policy` | `Policy` |
-| Module lifecycle | `ModuleRegistry` `[FACT-IMPL]` | `ModuleRegistry` | coordinator (baru) `[HYP]` | `ModuleRegistry` + gateway role `[HYP]` |
-| Goal lifecycle | `GoalManager` `[FACT-ADR]` | `GoalManager` | harus tetap `GoalManager` | `GoalManager` |
-| Path/module/model routing | `ControlPlane` `[FACT-IMPL]` | `ControlPlane` | coordinator + `ControlPlane` | `ControlPlane` + gateway `[HYP]` |
-| Node selection (label) | `ModuleEntry.node` `[FACT-IMPL]` | statis | dinamis `[HYP]` | profil C `[HYP]` |
-| Cross-node coordination | **tidak ada implementasi** `[FACT-IMPL]` (audit absence); mekanisme masa depan `[HYP]` | sifat topologi (mekanisme tetap `[HYP]`) | coordinator service `[HYP]` | gateway controller `[HYP]` |
-| Transport delivery | **tidak ada implementasi** `[FACT-IMPL]` (audit absence); desain masa depan `[HYP]` | tidak ditambah | perlu desain `[HYP]` | perlu desain `[HYP]` |
+| Responsibility | Pemilik saat ini | Pemilik usulan A | Pemilik usulan B | Pemilik usulan C | Pemilik usulan D (bukan A+C ADR-022) |
+|---|---|---|---|---|---|
+| Policy allowlist | `Policy` `[FACT-IMPL]` | `Policy` | `Policy` | `Policy` | `Policy` |
+| Module lifecycle | `ModuleRegistry` `[FACT-IMPL]` | `ModuleRegistry` | coordinator (baru) `[HYP]` | `ModuleRegistry` + gateway role `[HYP]` | `ModuleRegistry`; gateway tidak mengambil alih |
+| Goal lifecycle | `GoalManager` `[FACT-ADR]` | `GoalManager` | harus tetap `GoalManager` | `GoalManager` | `GoalManager` (ADR-021 utuh) |
+| Path/module/model routing | `ControlPlane` `[FACT-IMPL]` | `ControlPlane` | coordinator + `ControlPlane` | `ControlPlane` + gateway `[HYP]` | `ControlPlane` tetap pemilik routing internal |
+| Node selection (label) | `ModuleEntry.node` `[FACT-IMPL]` | statis | dinamis `[HYP]` | profil C `[HYP]` | statis untuk routing; koordinasi gateway `[HYP]` |
+| Cross-node coordination | **tidak ada implementasi** `[FACT-IMPL]` (audit absence); mekanisme masa depan `[HYP]` | sifat topologi (mekanisme tetap `[HYP]`) | coordinator service `[HYP]` | gateway controller `[HYP]` | peran gateway secara konseptual `[HYP]`; implementasi belum ada |
+| Transport delivery | **tidak ada implementasi** `[FACT-IMPL]` (audit absence); desain masa depan `[HYP]` | tidak ditambah | perlu desain `[HYP]` | perlu desain `[HYP]` | belum ada; desain butuh otorisasi terpisah `[HYP]` |
 
 ## 9. Accepted ADR compatibility matrix
 
@@ -169,7 +175,7 @@ Diagram ini konseptual; bukan desain protokol atau API.
 | ID | Pernyataan | Label | Sumber / batas |
 |---|---|---|---|
 | E1 | `ControlPlane::route()` memilih path/module/model dan mengembalikan `NodeId` statis | `[FACT-IMPL]` | `tar-runtime` `main` `bdc3733`, `plane.rs`, `tck.rs` |
-| E2 | Tidak ada transport/koordinasi node di `tar-control` | `[FACT-IMPL]` (absence in inspected source) | audit workspace, tidak ada pemanggil `route()` di luar tes |
+| E2 | Tidak ada transport/koordinasi node di `tar-control` | `[FACT-IMPL]` (absensi scoped pada revisi yang diaudit, bukan klaim sepanjang riwayat proyek) | Repo `mosaic-cognitive-lab/tar-runtime`, branch `main`, commit `bdc3733af60eb5e46ff82667a0a750f094b9819e`, working tree bersih. Ruang lingkup: seluruh file `crates/**/*.rs` di workspace (pencarian `.route(` dan simbol `NodeId`/`Location`), dengan fokus `crates/tar-control/src/{tck,plane,tgm,tmr}.rs` dan `crates/tar-core/src/types.rs`. Simbol yang diperiksa: `ModuleRegistry::route`, `ControlPlane::route`, `RouteDecision.node`, `ModuleEntry.node`, `NodeId(pub u16)`. Hasil: tidak ada transport, alamat/`Location`, koordinator, atau pemanggil `route()` di luar tes. Kesimpulan ini berlaku **hanya** untuk revisi tersebut; tidak menyatakan fitur tidak pernah ada di seluruh riwayat proyek. Mekanisme koordinasi masa depan tetap `[HYP]`. |
 | E3 | TRS lokal berjalan tanpa gateway pada ESP32-C3 | `[FACT-IMPL]` + physical hardware verified | Phase 3B `edge-phase3b-hw-c3-com3.txt` |
 | E4 | Gateway SPOF, broker buffering, degradasi anggun | `[RESEARCH]` | R17/R18/R19; bukan bukti MOSAIC |
 | E5 | Koordinasi lintas-node, timeout/stale/idempotency | `[HYP]` | tidak ada implementasi/test MOSAIC |
