@@ -27,6 +27,8 @@
 | D8 — Staged roadmap proposal | [D8-staged-roadmap-proposal.md](D8-staged-roadmap-proposal.md) | written (fills brief gap D7→D9) |
 | D9 — Open questions & risks | [D9-open-questions-and-risk.md](D9-open-questions-and-risk.md) | written from baseline audit |
 | Source register | [SOURCES.md](SOURCES.md) | written (S1–S12, R1–R20, M1–M5) |
+| Cross-check disposition | [CROSSCHECK-DISPOSITION.md](CROSSCHECK-DISPOSITION.md) | CC-H01/M02/M03/M04 closed |
+| Gate 3 decision | [GATE-3-DECISION.md](GATE-3-DECISION.md) | recorded 2026-12-21; no implementation authorization |
 
 ## Evidence labels used across the package
 
@@ -43,7 +45,7 @@ Source facts and our interpretation are separated in every section. Emulator res
 
 - Gate 0 (scope): accepted 2026-12-21 with three scope decisions — fill D8 as Proposed, audit TCK/TRS as existing baseline, note ChatGPT role as unconfigured.
 - Gate 1 (research completeness): package D1–D9 + source register written; pending Copilot review. Web search returned HTTP 402 during research; sources fetched directly by URL — recorded as a limitation in D1/SOURCES.
-- Gate 2 (independent review): pending Copilot.
-- Gate 3 (owner decision): pending.
+- Gate 2 (independent review): owner reported READY FOR GATE 3 on 2026-12-21; visible GitHub review artifact was the earlier BLOCKED review. Recorded honestly in [GATE-3-DECISION.md](GATE-3-DECISION.md) §1.
+- Gate 3 (owner decision): **recorded 2026-12-21** — B accepted as foundation; C accepted as development direction; TWM/TRM remain capabilities/services; ADR-C01..C07 proceed to separate ADR processing. See [GATE-3-DECISION.md](GATE-3-DECISION.md). No roadmap/milestone/code change authorized.
 
 No milestone or implementation is authorized by this package.
