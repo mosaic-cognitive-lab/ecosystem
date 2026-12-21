@@ -79,7 +79,7 @@ Tidak ada opsi yang terbukti secara eksperimen untuk koordinasi lintas-node; sem
 
 | Aspek | Dampak |
 |---|---|
-| Struktur & tanggung jawab | Tidak ada pemilik baru; `tck`/`plane` tetap router/policy internal. Koordinasi lintas-node **tidak dihasilkan oleh `route()`** dan `route()` tidak mengklaimnya selesai. ADR-012 **mensyaratkan** node A/B aman saat gateway offline, tetapi D5a hanya **membuktikan** jalur TRS ESP32-C3 + `ControlPlane::route()` lokal; otonomi topologi penuh tetap `[HYP]`. |
+| Struktur & tanggung jawab | Tidak ada pemilik baru; `tck`/`plane` tetap router/policy internal. Koordinasi lintas-node **tidak dihasilkan oleh `route()`** dan `route()` tidak mengklaimnya selesai. ADR-012 **mensyaratkan** node A/B aman saat gateway offline (`[FACT-ADR]`). Bukti D5a terdiri dari dua level yang berbeda dan tidak boleh digabung: (1) **physical hardware verified** — jalur TRS pada board ESP32-C3 COM3; (2) **host verified** — `ControlPlane::route()` lokal (bukan hardware). Otonomi topologi penuh tetap `[HYP]`. |
 | ADR Accepted | ADR-001/002/003/012/020/021/022 tetap konsisten; tidak ada revisi. ADR-012 = persyaratan normatif, bukan bukti implementasi. |
 | Deployment profile | TCK di Profil C (**persyaratan ADR-012**, `[FACT-ADR]`); kompilasi MCU bukan bukti pemakaian A/B. Bukti implementasi A hanya TRS C3 (`[FACT-IMPL]`/hardware), bukan seluruh profil A/B. |
 | Dokumentasi & terminologi | "Koordinasi" = sifat topologi, bukan modul; TCK = control plane (ADR-022). |
