@@ -5,6 +5,7 @@
 **Candidate:** ADR-C01 dari [discovery D7](https://github.com/mosaic-cognitive-lab/ecosystem/blob/discovery/trs-twm-trm-tck-package/docs/discovery/D7-adr-candidates.md).
 **Gate 3:** B (TAR-centered modular runtime) diterima sebagai fondasi; Q3 (terminologi) kini tertutup oleh keputusan A+C pada ADR ini.
 **Tanggal:** 2026-12-21
+**Provenance penerimaan:** [PR #7](https://github.com/mosaic-cognitive-lab/ecosystem/pull/7), squash-merge commit [`b48021ba498e51ea757adf09de4dcaa230767641`](https://github.com/mosaic-cognitive-lab/ecosystem/commit/b48021ba498e51ea757adf09de4dcaa230767641). Keputusan owner A+C dicatat di commit `b486997e63923ce5615c50f87a13c3eeee2e46aa`. Judul PR #7 masih memakai kata "Proposed" dari draft awal; status dokumen yang berlaku adalah **Accepted**.
 
 ## Konteks
 

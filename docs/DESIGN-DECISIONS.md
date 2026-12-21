@@ -118,7 +118,7 @@ Dokumen ini mencatat keputusan arsitektur mengikat (*binding*) dari dokumen sumb
 ## ADR-022: TCK sebagai Kapabilitas Control Plane, bukan Kernel Kognitif
 - **Konteks:** Nama "Tiny Cognitive Kernel" menyiratkan eksekusi kognisi, padahal `tar-control::tck` + `plane` hanya policy, registry, dan routing (ADR-020). Discovery TRS/TWM/TRM/TCK menghasilkan kandidat ADR-C01; Gate 3 menerima B sebagai fondasi dengan Q3 terbuka.
 - **Keputusan:** Terima **Opsi A+C** (owner, 2026-12-21): TCK tetap control plane di dalam `tar-control` tanpa perubahan perilaku; terminologi diklarifikasi — TCK = control plane, "kernel" = `tar-core`. Opsi B1/B2 (subsystem kognitif) ditolak dalam ADR ini dan memerlukan otorisasi terpisah.
-- **Konsekuensi:** ADR-001/002/003/012/014/020/021 tetap konsisten; TCK tercantum di Profil C sesuai ADR-012, dan kompilasi MCU bukan bukti pemakaian di Profil A/B. Tidak ada perubahan kode, API, dependency, firmware, roadmap, atau milestone. Q3 tertutup; Q7 dan hipotesis D5a H1–H5 tetap terbuka. Detail: [ADR-022-tck-control-plane.md](ADR-022-tck-control-plane.md).
+- **Konsekuensi:** ADR-001/002/003/012/014/020/021 tetap konsisten; TCK tercantum di Profil C sesuai ADR-012, dan kompilasi MCU bukan bukti pemakaian di Profil A/B. Tidak ada perubahan kode, API, dependency, firmware, roadmap, atau milestone. Q3 tertutup; Q7 dan hipotesis D5a H1–H5 tetap terbuka. Detail: [ADR-022-tck-control-plane.md](ADR-022-tck-control-plane.md). Provenance: [PR #7](https://github.com/mosaic-cognitive-lab/ecosystem/pull/7), merge commit `b48021ba498e51ea757adf09de4dcaa230767641`.
 
 ---
 
