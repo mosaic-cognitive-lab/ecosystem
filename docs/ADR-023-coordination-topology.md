@@ -67,11 +67,11 @@ Enam tanggung jawab ini tidak boleh digabung hanya karena suatu hari diimplement
 | 7 | Offline & degraded | Hanya TRS lokal terverifikasi (D5a); sisanya `[HYP]` | `[HYP]` tanpa bukti | `[HYP]` tanpa bukti | TRS lokal terverifikasi; koordinasi saat gateway offline `[HYP]` |
 | 8 | Timeout/retry/duplicate/stale/idempotency | Belum didefinisikan `[HYP]` | Wajib didefinisikan sebelum layak | Wajib didefinisikan sebelum layak | Belum didefinisikan `[HYP]`; perlu otorisasi terpisah |
 | 9 | Resource cost C3/S3/gateway/server | Nol tambahan | Tambahan resource tidak terukur `[HYP]` | Tambahan di gateway; D6 memberi batas vendor, bukan ukuran MOSAIC | Nol tambahan untuk ADR ini; biaya implementasi gateway `[HYP]` |
-| 10 | Testability & EBR | **Tes workspace** Phase 3B/3C: 61 → 67 → 70 lulus; ini bukan pengujian multi-node | Butuh test suite baru; belum ada | Butuh multi-node E2E; belum ada | **Tes workspace** 61 → 67 → 70 lulus; **tidak ada** pengujian koordinasi lintas-node |
+| 10 | Testability & EBR | Hasil **workspace** terpisah: Phase 3B 67 tes lulus; Phase 3C 70 tes lulus. Keduanya bukan pengujian multi-node | Butuh test suite baru; belum ada | Butuh multi-node E2E; belum ada | Hasil **workspace** terpisah: Phase 3B 67 tes lulus; Phase 3C 70 tes lulus. **Tidak ada** pengujian koordinasi lintas-node |
 | 11 | Kesesuaian ADR Accepted | Sesuai semua | Perlu rekonsiliasi ADR-001/003/020/022 | Sesuai ADR-003/012/022 dengan batas tegas | Sesuai ADR-001/002/003/012/020/021/022; ADR-022 A+C tidak berubah |
 | 12 | Kompleksitas & extensibility | Paling rendah | Paling tinggi | Menengah; tumbuh bila delegasi ditambah | Menengah; menambah peran gateway tanpa modul baru |
 
-Angka 61 → 67 → 70 di baris 10 adalah **hasil pengujian workspace** (baseline Phase 3A, +6 eksperimen Phase 3B, +9 konformasi Phase 3C), **bukan** hasil pengujian koordinasi multi-node. Tidak ada opsi yang terbukti secara eksperimen untuk koordinasi lintas-node; semua baris No. 3–8 untuk opsi B/C/D adalah `[HYP]` atau `[INF]` kecuali absensi implementasi yang berlabel `[FACT-IMPL]` (scoped).
+Baris 10 menyebut dua hasil **workspace** yang terpisah dan tidak dijumlahkan sebagai satu run: **Phase 3B = 67 tes lulus** (61 baseline + 6 tes eksperimen) dan **Phase 3C = 70 tes lulus** (61 baseline + 9 tes konformasi permanen). Keduanya adalah pengujian workspace, **bukan** pengujian koordinasi multi-node. Tidak ada opsi yang terbukti secara eksperimen untuk koordinasi lintas-node; semua baris No. 3–8 untuk opsi B/C/D adalah `[HYP]` atau `[INF]` kecuali absensi implementasi yang berlabel `[FACT-IMPL]` (scoped).
 
 ## 6. Konsekuensi per Opsi
 
