@@ -200,6 +200,34 @@ Saya mengusulkan **Opsi A** — koordinasi bukan modul baru, dan `route()` tidak
 - PR ini tidak di-merge sampai keputusan owner dicatat.
 - PR #5 dan Gate 3 historis tidak diubah.
 
+## 15. Status review dan rekomendasi owner (2026-12-21)
+
+**Rekomendasi owner: Opsi D — routing internal + peran koordinator gateway.** Ini adalah **rekomendasi**, bukan keputusan Accepted; bagian "Keputusan Owner" di bawah tetap belum dicentang.
+
+Alasan yang disampaikan owner:
+1. Mempertahankan TCK sebagai control-plane capability sesuai ADR-022.
+2. Tidak membuat modul kelima atau menduplikasi wewenang TCK.
+3. Mempertahankan TAR sebagai fondasi modular.
+4. Mengakomodasi arah hierarchical edge/gateway yang sudah dipilih pada Gate 3.
+5. Memisahkan routing lokal dari koordinasi lintas-node.
+
+Batas yang menyertai rekomendasi:
+- Peran gateway adalah **keputusan arsitektural yang diusulkan**, bukan implementasi yang sudah tersedia (`[HYP]`).
+- Offline autonomy secara menyeluruh **belum terbukti**; D5a hanya membuktikan TRS ESP32-C3 (hardware) dan `ControlPlane::route()` (host).
+- ADR-021 tetap berlaku tanpa perubahan (A2+B1+C1+D1+E1).
+- Implementasi gateway, transport, protokol, dan API memerlukan **otorisasi tersendiri**.
+
+| Item | Status |
+|---|---|
+| Head review | `94967762e3402f53e93fd08ed4d85dc0710a30be` |
+| Substansi review | Pass, dengan satu catatan minor terkait E2 |
+| Rekomendasi | Opsi D |
+| ADR-023 | **Tetap Proposed** |
+| Merge | **Belum diotorisasi** |
+| Implementasi | **Belum diotorisasi** |
+
+Catatan E2: absensi koordinasi/transport di source yang diaudit tetap `[FACT-IMPL]` (scoped), sedangkan mekanisme topologi masa depan tetap `[HYP]`; perbaikan level bukti TRS-hardware vs `ControlPlane::route()`-host sudah diterapkan di head review di atas.
+
 ## Keputusan Owner (belum diisi)
 
 - [ ] A — koordinasi sebagai sifat topologi; `route()` bukan koordinasi lintas-node (koordinasi belum ada `[FACT-IMPL]`, mekanisme `[HYP]`)
