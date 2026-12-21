@@ -31,6 +31,21 @@ Prinsip Mosaic Cognitive Lab: setiap klaim bahwa sebuah komponen bekerja harus d
 - Status "lulus" dari commit sebelumnya tidak boleh diwariskan tanpa verifikasi; bila hanya sebagian yang diuji, tulis cakupan dan risiko yang tersisa.
 - Review tetap dicatat jujur: `UNREVIEWED` (hanya self-review) sampai judge/model kedua benar-benar menjalankan review.
 
+## Aturan Provenansi Bukti (tambahan, audit P2)
+
+Aturan ini memperketat lima aturan di atas; tidak menggantinya.
+
+- **Identitas klaim lengkap.** Setiap klaim wajib menyebut repo + commit SHA (utamakan 40 karakter) + status branch/tree (`clean` / nama branch) + toolchain (versi `rustc`/`cargo`, Python, numpy, OS/target) + perintah persis + keluaran aktual. Klaim yang kekurangan salah satu dari ini bukan bukti EBR.
+- **Tier bukti tidak boleh dicampur.**
+  - `Host Verified` — tes/build pada host OS (mis. `cargo test --workspace`, unittest, `check_phase2b.py`).
+  - `Target Build Verified` — kompilasi silang ke target (mis. `cargo check --target riscv32imc-unknown-none-elf`); **bukan** eksekusi di perangkat target.
+  - `Emulator Verified` — eksekusi di emulator bernama dan berversi (mis. ESP-EMU v1.5.0); **bukan** hardware.
+  - `Physical Hardware Verified` — eksekusi di board/port fisik bernama (mis. ESP32-C3 di COM3).
+  Hasil tier bawah tidak boleh dipakai untuk mengklaim tier atas. Jalur yang belum terbukti di suatu tier dinyatakan eksplisit.
+- **Bukti yang terdampak perubahan wajib divalidasi ulang.** Setelah commit yang dibuktikan, perubahan pada kode/konfigurasi/komponen yang *berkaitan dengan klaim tersebut* mengharuskan validasi ulang yang relevan dan evidence record baru yang terikat pada commit baru (aturan 5). Perubahan pada komponen yang tidak berkaitan tidak otomatis membatalkan seluruh bukti yang ada — tentukan cakupan dampaknya secara eksplisit, lalu nyatakan bukti mana yang tetap berlaku dan mana yang perlu dijalankan ulang. Hindari dua kesalahan: menganggap semua bukti otomatis hangus, atau diam-diam mewariskan status lulus ke kode yang sudah berubah.
+- **PR-head vs ancestor `main`.** SHA yang merupakan head PR atau commit off-main wajib berlabel `PR head` / `off-main`; jangan disajikan sebagai ancestor `main` tanpa verifikasi.
+- **Artefak historis/superseded diberi label, bukan dihapus.** Tandai `historical`/`superseded` beserta alasan dan SHA penggantinya; jangan dibuang dari riwayat. Kasus yang sudah diketahui tercatat di [PHASE-3C-CLOSURE.md](PHASE-3C-CLOSURE.md) dan [INDEPENDENT-REVIEW-PLAN-PHASE2B.md](INDEPENDENT-REVIEW-PLAN-PHASE2B.md).
+
 ## Template Evidence Record
 
 ```text

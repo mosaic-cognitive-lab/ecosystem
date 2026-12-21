@@ -71,3 +71,15 @@ AC-15: met by this closure record plus ROADMAP/README synchronization.
 ## 7. Next milestone
 
 Intentionally undecided. Cognitive architecture discovery for TRS/TWM/TRM/TCK requires a separate brief, requirements, and architecture decisions; it is not an implied continuation of Phase 3C.
+
+## 8. Review provenance clarification (P2 governance audit)
+
+This section documents provenance only. It does **not** change the closure status, the verdict, or any merge SHA above.
+
+**What was actually verified:** The "independent review" disposition in §5 was an **owner-requested, limited check of MF-01 and MF-02 closure only**, carried out as COMMENT-only review notes (not an approval review). Hy4 was the implementer and did not act as an independent reviewer. The owner confirmed both minor findings closed at `82cf62a`; no Blocker or Major finding was recorded.
+
+**What was not verified:** There is **no GitHub review artifact** on `tar-runtime` PR #1 or PR #2 — both show 0 reviews and 0 comments — and no reviewer identity, model/judge name, or review SHA is recorded for the Phase 3C verdict. The verdict is therefore **documented-but-unverified** as an independent review; no reviewer should be invented or implied. A second model/judge has not been configured or run for Phase 3C under this audit.
+
+**Distinct item — "Copilot PASS" on ADR-023 PR #9:** Those reviews were authored by `zachguffron` with `is_copilot_code_review=false`. They are **not** a Copilot bot review and are unrelated to Phase 3C verification; do not cite them as Phase 3C independent review evidence.
+
+**Evidence tiers in Phase 3C:** Only `Host Verified` and `Target Build Verified` apply (see §4). Emulator and physical hardware were **not re-run** in Phase 3C; the Phase 3B hardware evidence remains limited to the named ESP32-C3 board and is not reused as new Phase 3C evidence. Cross-phase anchors cited elsewhere (hardware `1e4ebaa`/`b647a32`, test `8887661`/`bdc3733`) are disjoint and must be labeled under the EBR provenance rules, not treated as one continuous evidence chain.
