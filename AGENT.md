@@ -42,7 +42,7 @@ Baca hanya dokumen yang relevan dengan tugas Anda:
 | [docs/PHASE-3A-CONTROL-CORE.md](docs/PHASE-3A-CONTROL-CORE.md) | Desain dan evidence Fase 3A: crate `tar-control` (`TCK` policy/registry/routing, `TGM`, `TMR`, `ControlPlane`). | Saat melanjutkan Fase 3 atau 3A. |
 | [docs/PHASE-3C-TGM-PRODUCTION.md](docs/PHASE-3C-TGM-PRODUCTION.md) | Guidance historis pelaksanaan Phase 3C TGM production conformance. | Untuk menelusuri ruang lingkup, tahapan, dan acceptance criteria Phase 3C. |
 | [docs/PHASE-3C-BASELINE-GAP.md](docs/PHASE-3C-BASELINE-GAP.md) | Baseline dan gap analysis Stage 0 Phase 3C. | Untuk menelusuri keputusan Gate 0. |
-| [docs/PHASE-3C-CLOSURE.md](docs/PHASE-3C-CLOSURE.md) | Bukti penutupan Phase 3C, merge SHA, verdict, temuan, dan validasi. | Saat mengaudit hasil Phase 3C.
+| [docs/PHASE-3C-CLOSURE.md](docs/PHASE-3C-CLOSURE.md) | Bukti penutupan Phase 3C, merge SHA, verdict, temuan, dan validasi. | Saat mengaudit hasil Phase 3C. |
 | [`crates/tar-core/src/lib.rs`](https://github.com/mosaic-cognitive-lab/tar-runtime/blob/main/crates/tar-core/src/lib.rs) | Inti `TAR-0` dalam **Rust `#![no_std]`** zero-dependency (`#![forbid(unsafe_code)]`). | Saat menguji atau mengembangkan runtime inti. |
 | [`crates/tar-wire/src/lib.rs`](https://github.com/mosaic-cognitive-lab/tar-runtime/blob/main/crates/tar-wire/src/lib.rs) | Codec biner `TCMP` v0.1 + CRC32 (`#![no_std]`, zero-heap) bersama untuk Host & MCU. | Saat mengirim pesan antar-node atau framing log biner. |
 | [`crates/tar-store-host/src/lib.rs`](https://github.com/mosaic-cognitive-lab/tar-runtime/blob/main/crates/tar-store-host/src/lib.rs) | `WalStore` append-only biner + CRC32 untuk Profil C (`Host`) dengan *crash recovery*. | Saat bekerja pada persistensi durabel & kompaksi di PC/RPi 5. |
