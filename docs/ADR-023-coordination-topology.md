@@ -1,6 +1,6 @@
 # ADR-023: Koordinasi sebagai Sifat Topologi, bukan Modul Kelima
 
-**Status:** **Proposed** — untuk diputuskan owner. Belum Accepted. Memproses ADR ini tidak mengotorisasi implementasi, perubahan milestone, atau revisi ADR Accepted.
+**Status:** **Accepted** — owner memilih Opsi D pada 2026-12-21. Penerimaan ADR ini tidak mengonfirmasi merge PR #9 atau mengotorisasi implementasi, perubahan milestone, atau revisi ADR Accepted.
 **Candidate:** ADR-C05 dari [discovery D7](https://github.com/mosaic-cognitive-lab/ecosystem/blob/discovery/trs-twm-trm-tck-package/docs/discovery/D7-adr-candidates.md).
 **Brief pemrosesan:** `ecosystem/docs/MOSAIC — ADR-C05 Processing Brief.md` (lokal, dimasukkan ke repo dalam PR ini sebagai [lampiran](./MOSAIC-ADR-C05-PROCESSING-BRIEF.md)).
 **Gate 3:** B (TAR-centered) = fondasi; C (hierarchical edge/gateway) = arah; keduanya tidak mengotorisasi modul kelima.
@@ -183,13 +183,13 @@ Diagram ini konseptual; bukan desain protokol atau API.
 | E7 | TCK di Profil C, bukan A/B | `[FACT-ADR]` | ADR-012 + `ARCHITECTURE.md` |
 | E8 | Gate 3 B+C bukan otorisasi modul baru | `[FACT-ADR]` | `GATE-3-DECISION.md` di branch discovery |
 
-## 11. Rekomendasi (bukan keputusan)
+## 11. Rekomendasi awal dan keputusan owner
 
 **Catatan historis — rekomendasi awal perancang:** saya mengusulkan **Opsi A** — koordinasi bukan modul baru, dan `route()` tidak dianggap sebagai koordinasi lintas-node. **Opsi D** (routing internal + peran koordinator gateway) kala itu disebut sebagai alternatif bila owner ingin menyatakan peran gateway secara eksplisit; ini **bukan** A+C ADR-022. **Opsi B tidak disarankan** sampai ada bukti SPOF dan desain wewenang. Catatan ini dipertahankan sebagai jejak evaluasi awal dan bukan rekomendasi akhir.
 
-**Rekomendasi arsitektur owner (hasil evaluasi):** setelah peninjauan, owner mengajukan **Opsi D** sebagai rekomendasi — routing internal tetap di `ControlPlane`, sedangkan koordinasi lintas-node ditempatkan pada **peran gateway secara konseptual**. Pergeseran dari A ke D tidak mengubah prinsip bahwa `route()` bukan koordinasi lintas-node; D hanya menyatakan secara eksplisit siapa yang memegang peran koordinasi pada level arsitektur, tanpa menambah modul kelima atau menduplikasi wewenang TCK. Detail alasan, batas, dan status ada di §15.
+**Keputusan arsitektur owner (2026-12-21):** owner memilih dan menerima **Opsi D** — routing internal tetap di `ControlPlane`, sedangkan koordinasi lintas-node menjadi **peran konseptual gateway**. `route()` tetap bukan koordinasi lintas-node; keputusan ini menyatakan peran koordinasi pada level arsitektur tanpa menambah modul kelima atau menduplikasi wewenang TCK. Alasan dan batas otorisasi ada di §15.
 
-Kedua rekomendasi di atas adalah **usulan**, bukan penerimaan ADR. Rekomendasi owner tidak otomatis mengotorisasi implementasi, merge, roadmap, atau milestone. ADR-023 tetap **Proposed** sampai keputusan formal dicatat dan disetujui oleh owner. Review independen dan keputusan owner tetap terpisah.
+Rekomendasi awal perancang di atas adalah catatan historis. Owner kemudian secara formal memilih Opsi D; keputusan itu menerima ADR-023 tanpa mengotorisasi merge PR #9, implementasi, atau perubahan roadmap/milestone. Review independen dan keputusan owner tetap merupakan gate yang terpisah.
 
 ## 12. Non-goals & batas implementasi
 
@@ -205,46 +205,47 @@ Kedua rekomendasi di atas adalah **usulan**, bukan penerimaan ADR. Rekomendasi o
 
 ## 14. Governance & review
 
-- Status **Proposed** sampai owner memutuskan secara eksplisit.
+- Status **Accepted** setelah keputusan formal owner memilih Opsi D pada 2026-12-21.
 - Review independen diminta **sebelum** keputusan owner; review bukan penerimaan.
-- PR ini tidak di-merge sampai keputusan owner dicatat.
+- Status merge PR #9 **belum dikonfirmasi**; keputusan owner tidak mengonfirmasi atau mengotorisasi merge.
 - PR #5 dan Gate 3 historis tidak diubah.
 
-## 15. Status review dan rekomendasi owner (2026-12-21)
+## 15. Status review dan keputusan owner (2026-12-21)
 
-**Rekomendasi owner: Opsi D — routing internal + peran koordinator gateway.** Ini adalah **usulan keputusan arsitektur**, bukan penerimaan ADR atas nama owner dan bukan keputusan Accepted. Bagian "Keputusan Owner" di bawah tetap belum dicentang sampai owner mencatat dan menyetujui keputusan formal.
+**Keputusan owner: Opsi D — routing internal + peran koordinator gateway.** Owner menyetujui Opsi D dan menerima ADR-023 pada 2026-12-21. Ini menjadi keputusan arsitektur resmi MOSAIC berikutnya setelah ADR-022. Internal routing tetap berada di `ControlPlane`; gateway mendapat peran konseptual untuk koordinasi lintas-node; modul kelima tidak ditambahkan; TCK tetap menjadi kapabilitas Control Plane.
 
-Alasan yang disampaikan owner:
+Alasan keputusan:
 1. Mempertahankan TCK sebagai control-plane capability sesuai ADR-022.
 2. Tidak membuat modul kelima atau menduplikasi wewenang TCK.
 3. Mempertahankan TAR sebagai fondasi modular.
 4. Mengakomodasi arah hierarchical edge/gateway yang sudah dipilih pada Gate 3.
 5. Memisahkan routing lokal dari koordinasi lintas-node.
 
-Batas yang menyertai rekomendasi:
-- Peran gateway adalah **keputusan arsitektural yang diusulkan**, bukan implementasi yang sudah tersedia (`[HYP]`).
+Batas yang menyertai keputusan:
+- Peran gateway adalah **keputusan arsitektural konseptual**, bukan implementasi yang sudah tersedia (`[HYP]`).
 - Offline autonomy secara menyeluruh **belum terbukti**; D5a hanya membuktikan TRS ESP32-C3 (hardware) dan `ControlPlane::route()` (host).
 - ADR-021 tetap berlaku tanpa perubahan (A2+B1+C1+D1+E1).
-- Implementasi gateway, transport, protokol, dan API memerlukan **otorisasi tersendiri**.
+- Implementasi kode, gateway, transport, protokol, API, dan firmware memerlukan **otorisasi tersendiri**.
 
 | Item | Status |
 |---|---|
 | Head review final | `6736c2c06152286b7625638e10d243900af85610` |
 | Substansi review | **PASS** (verifikasi ulang temuan P2 pada head tersebut; review record 2026-12-21T14:35:03Z di PR #9) |
 | Head review sebelumnya | `94967762e3402f53e93fd08ed4d85dc0710a30be` (minor E2 telah ditangani), `4f69847…`, `e5ca12b…` |
-| Rekomendasi arsitektur | Opsi D — routing internal di `ControlPlane`, koordinasi lintas-node sebagai peran gateway konseptual |
-| ADR-023 | **Tetap Proposed** — review PASS bukan penerimaan ADR |
-| Merge | **Belum diotorisasi** — review PASS bukan otorisasi merge |
-| Implementasi | **Belum diotorisasi** — gateway/transport/protokol/API butuh otorisasi terpisah |
+| Keputusan arsitektur | Opsi D — routing internal di `ControlPlane`, koordinasi lintas-node sebagai peran gateway konseptual |
+| ADR-023 | **Accepted** — Opsi D dipilih secara formal oleh owner pada 2026-12-21 |
+| Catatan review Copilot | `caaf1fe` — **PASS** |
+| Merge PR #9 | **Belum dikonfirmasi** — penerimaan ADR bukan konfirmasi atau otorisasi merge |
+| Implementasi | **Belum diotorisasi** — kode, gateway, transport, protokol, API, dan firmware butuh otorisasi terpisah |
 
-**Pembedaan yang mengikat:** review PASS ≠ ADR Accepted ≠ merge authorized. Keputusan formal owner masih diperlukan dan belum dicatat di bagian "Keputusan Owner".
+**Pembedaan yang mengikat:** review PASS ≠ ADR Accepted ≠ merge authorized. Keputusan owner menerima ADR-023; merge dan implementasi tetap memerlukan otorisasi terpisah.
 
 Catatan E2: absensi koordinasi/transport di source yang diaudit tetap `[FACT-IMPL]` (scoped), sedangkan mekanisme topologi masa depan tetap `[HYP]`; perbaikan level bukti TRS-hardware vs `ControlPlane::route()`-host sudah diterapkan di head review di atas.
 
-## Keputusan Owner (belum diisi)
+## Keputusan Owner (dicatat 2026-12-21)
 
 - [ ] A — koordinasi sebagai sifat topologi; `route()` bukan koordinasi lintas-node (koordinasi belum ada `[FACT-IMPL]`, mekanisme `[HYP]`)
-- [ ] D — routing internal + peran koordinator gateway (**bukan** A+C ADR-022)
+- [x] D — routing internal di `ControlPlane` + peran konseptual gateway untuk koordinasi lintas-node; tidak menambah modul kelima dan TCK tetap kapabilitas Control Plane (**bukan** A+C ADR-022)
 - [ ] B — dedicated coordinator service (perlu desain lanjutan)
 - [ ] C — hierarchical gateway controller
 - [ ] Tunda / minta iterasi discovery
