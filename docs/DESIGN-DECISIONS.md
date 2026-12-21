@@ -28,6 +28,7 @@ Dokumen ini mencatat keputusan arsitektur mengikat (*binding*) dari dokumen sumb
 | **ADR-018** | **Pemisahan repositori publik: `ecosystem` (dokumen), `tar-runtime` (Rust + firmware + verifikasi), `experiments` (TNR/TNM)** | **Diterima (Fase 2B selesai)** |
 | **ADR-019** | **Evidence-Based Release: commit jelas, tes terkait commit, benchmark tetap, pemisahan hardware/emulator, validasi baru pasca-rilis** | **Diterima (Fase 2B)** |
 | **ADR-020** | **Kontrol inti Fase 3A dalam satu crate `tar-control` (`tck`/`tgm`/`tmr`/`plane`), `tar-core` tidak diubah, policy immutable default-deny** | **Diterima (Fase 3A)** |
+| **ADR-022** | **TCK tetap kapabilitas control plane di dalam `tar-control` (Opsi A+C): perilaku tidak diubah, terminologi "TCK = control plane" dan "kernel = `tar-core`"** | **Diterima (Discovery 2026-12-21)** |
 
 ---
 
@@ -113,6 +114,11 @@ Dokumen ini mencatat keputusan arsitektur mengikat (*binding*) dari dokumen sumb
 - **Konteks:** Fase 3 membutuhkan `TCK`, `TGM`, dan `TMR` sebelum tiga jalur kognisi dapat diintegrasikan, sementara `tar-core` sengaja dibekukan sebagai runtime inti zero-dependency dan `tar-edge-c3` fokus pada Profil A.
 - **Keputusan:** Tambah satu crate `crates/tar-control` di repo [`tar-runtime`](https://github.com/mosaic-cognitive-lab/tar-runtime) dengan modul `tck` (policy immutable default-deny, registry modul dengan lifecycle eksplisit, routing ke jalur `Fast`/`Predictive`/`Deliberative`), `tgm` (goal manager zero-heap: sub-goal, prioritas, progres, `next_ready` deterministik), `tmr` (katalog spesialis + pemilihan berbasis resource), dan `plane` (`ControlPlane` yang menyatukannya). Crate `#![no_std]`, zero-heap, `#![forbid(unsafe_code)]`, hanya bergantung pada `tar-core`; `tar-core` dan `tar-edge-c3` tidak diubah.
 - **Konsekuensi:** Kontrol inti dapat diuji di host dan dikompilasi untuk MCU tanpa menyentuh runtime inti atau firmware. Jalur kognisi nyata (`TRS`/`TWM`/`TRM`), adapter provider/LLM, dan persistensi goal tetap pekerjaan berikutnya. Properti baru masuk ledger `100x`; status review tetap `UNREVIEWED` sampai judge kedua ada. Detail: [PHASE-3A-CONTROL-CORE.md](PHASE-3A-CONTROL-CORE.md).
+
+## ADR-022: TCK sebagai Kapabilitas Control Plane, bukan Kernel Kognitif
+- **Konteks:** Nama "Tiny Cognitive Kernel" menyiratkan eksekusi kognisi, padahal `tar-control::tck` + `plane` hanya policy, registry, dan routing (ADR-020). Discovery TRS/TWM/TRM/TCK menghasilkan kandidat ADR-C01; Gate 3 menerima B sebagai fondasi dengan Q3 terbuka.
+- **Keputusan:** Terima **Opsi A+C** (owner, 2026-12-21): TCK tetap control plane di dalam `tar-control` tanpa perubahan perilaku; terminologi diklarifikasi — TCK = control plane, "kernel" = `tar-core`. Opsi B1/B2 (subsystem kognitif) ditolak dalam ADR ini dan memerlukan otorisasi terpisah.
+- **Konsekuensi:** ADR-001/002/003/012/014/020/021 tetap konsisten; TCK tercantum di Profil C sesuai ADR-012, dan kompilasi MCU bukan bukti pemakaian di Profil A/B. Tidak ada perubahan kode, API, dependency, firmware, roadmap, atau milestone. Q3 tertutup; Q7 dan hipotesis D5a H1–H5 tetap terbuka. Detail: [ADR-022-tck-control-plane.md](ADR-022-tck-control-plane.md).
 
 ---
 
