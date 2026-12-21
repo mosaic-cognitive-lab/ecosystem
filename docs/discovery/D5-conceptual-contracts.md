@@ -4,6 +4,8 @@
 
 This document describes responsibility-level interactions and invariants that any future design would have to satisfy. It does not authorize implementation.
 
+For verified MOSAIC evidence about bounded operation without a gateway, and the explicit boundary between proved local autonomy and unverified degraded-mode contracts, see [D5a-offline-autonomy-evidence.md](D5a-offline-autonomy-evidence.md).
+
 ## 1. Control boundary (existing, evidence-backed)
 
 | Interaction | Conceptual contract | Evidence |

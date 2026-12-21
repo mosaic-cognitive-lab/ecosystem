@@ -10,7 +10,7 @@ Adopt **Alternative B (TAR-centered modular runtime) as the foundation, extended
 
 ## 2. Rationale
 
-1. **Already built:** TCK/TGM/TMR/ControlPlane and rule-based TRS exist and are tested (D2/M1/M2, ADR-020/021). Any design that discards them contradicts the accepted "smallest coherent architecture" principle (R19) and wastes validated work.
+1. **Already built:** TCK/TGM/TMR/ControlPlane and rule-based TRS exist and are tested (D2/M1/M2, ADR-020/021). `[FACT-IMPL]` `[ADR]` Our recommendation is to preserve this validated work rather than discard it. R19 is an **external research source** (Azure Well-Architected reliability principles), not an accepted MOSAIC decision; it supports a *research-based* preference for a lean critical path and adding components only when they help. `[RESEARCH]` `[REC]` No MOSAIC ADR adopts R19 as a formal rule. See D9 Q8 for owner confirmation.
 2. **Terminology follows responsibility:** TRS stays a bounded local reflex (rules at A, optional TinyML at B); TCK stays control plane; TWM and TRM are **capabilities/services** at gateway/server tiers until evidence supports otherwise. Four names need not become four subsystems.
 3. **Resource reality:** C3 keeps deterministic control + event-driven sensing; local TinyML is conditional and vendor-benchmark-bound; no on-device training (D6/S1/S9/S10). Heavy prediction (JEPA-family) and reasoning (LLM-family) are large pretrained/offline-trained phenomena (D1/R1–R5/R13/R14) — place them where memory and power exist.
 4. **Offline correctness:** local nodes retain safe bounded operation; broker/gateway failure degrades to local-only (R17/R18/R19, D5 invariants).
