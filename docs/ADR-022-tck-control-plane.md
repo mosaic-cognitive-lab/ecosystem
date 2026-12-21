@@ -1,9 +1,9 @@
 # ADR-022: TCK sebagai Kapabilitas Control Plane, bukan Kernel Kognitif
 
-**Status:** **Proposed** — untuk diputuskan owner. Belum Accepted. Memproses ADR ini bukan berarti menerima isinya.
+**Status:** **Accepted** — keputusan owner 2026-12-21: **Opsi A+C** (TCK tetap kapabilitas control plane di `tar-control`, dengan klarifikasi terminologi: TCK = control plane, "kernel" = `tar-core`). Status ini ditetapkan setelah review Request Changes ditutup dan dicatat secara formal di bawah.
 **Review:** Request Changes yang diajukan 2026-12-21; revisi ini menanggapi kelima poin (lihat bagian Disposisi Review di bawah).
 **Candidate:** ADR-C01 dari [discovery D7](https://github.com/mosaic-cognitive-lab/ecosystem/blob/discovery/trs-twm-trm-tck-package/docs/discovery/D7-adr-candidates.md).
-**Gate 3:** B (TAR-centered modular runtime) diterima sebagai fondasi; Q3 masih terbuka sampai ADR ini diputuskan.
+**Gate 3:** B (TAR-centered modular runtime) diterima sebagai fondasi; Q3 (terminologi) kini tertutup oleh keputusan A+C pada ADR ini.
 **Tanggal:** 2026-12-21
 
 ## Konteks
@@ -79,9 +79,9 @@ Kombinasi eksplisit: perilaku Opsi A dipertahankan, ditambah perubahan dokumenta
 | Kode/API/dependency | **Nol perubahan.** |
 | Masih tidak diputuskan | Q7 (koordinasi lintas-node) dan validasi hipotesis D5a H1–H5. |
 
-## Rekomendasi (bukan keputusan)
+## Keputusan (Accepted)
 
-Saya mengusulkan **Opsi A+C** — perilaku Opsi A dipertahankan, terminologi Opsi C diterapkan — karena paling sesuai dengan implementasi atual dan ADR-020, serta menyelesaikan Q3 tanpa menyentuh kode. Rekomendasi ini **bukan** keputusan; owner tetap memilih A/B/C/A+C/tunda.
+Owner memilih **Opsi A+C** pada 2026-12-21: TCK tetap sebagai kapabilitas control plane di dalam `tar-control` (perilaku tidak diubah), dengan klarifikasi terminologi — TCK adalah *control plane*, sedangkan "kernel" mengacu pada `tar-core`. Keputusan ini paling sesuai dengan implementasi aktual dan ADR-020, serta menutup Q3 tanpa perubahan kode. Bagian "Keputusan Owner" di bawah berisi catatan formalnya.
 
 ## Hubungan Ringkas dengan ADR Accepted
 
@@ -114,16 +114,16 @@ Saya mengusulkan **Opsi A+C** — perilaku Opsi A dipertahankan, terminologi Ops
 | 4 | Konsekuensi tidak simetris (B tidak dibahas; pernyataan nama lama tidak cocok untuk C) | Empat subbagian konsekuensi (A/B/C/A+C) dengan enam aspek identik; pernyataan terminologi diselaraskan per opsi. |
 | 5 | Referensi ADR-021 tidak dapat diaudit di `main` | Tautan permanen ke blob/commit ADR-021 Accepted ditambahkan, dengan blob SHA dan semantik A2+B1+C1+D1+E1. |
 
-## Keputusan Owner (belum diisi)
+## Keputusan Owner (dicatat 2026-12-21)
 
 - [ ] A — TCK tetap control plane, terminologi tidak diubah
-- [ ] **A+C** — TCK tetap control plane, terminologi diklarifikasi ( TC = control plane, kernel = `tar-core`)
-- [ ] B1 — TCK subsystem yang mengeksekusi jalur (perlu desain lanjutan)
-- [ ] B2 — TCK subsystem yang mengorkestrasi jalur (perlu desain lanjutan)
-- [ ] C — terminologi saja
+- [x] **A+C** — TCK tetap control plane, terminologi diklarifikasi (TCK = control plane, kernel = `tar-core`)
+- [ ] B1 — TCK subsystem yang mengeksekusi jalur (ditolak dalam keputusan ini; perlu desain dan otorisasi terpisah)
+- [ ] B2 — TCK subsystem yang mengorkestrasi jalur (ditolak dalam keputusan ini; perlu desain dan otorisasi terpisah)
+- [ ] C — terminologi saja (tercakup dalam A+C)
 - [ ] Tunda / minta iterasi discovery
 
-**Catatan:** tanda centang bukan keputusan sampai owner mengisi dan status ADR diubah menjadi Accepted/Deprecated. Jangan menambahkan ADR-022 ke `DESIGN-DECISIONS.md` sebagai Accepted tanpa keputusan eksplisit. Review ulang tidak berarti ADR otomatis Accepted.
+**Catatan formal:** owner secara eksplisit memilih A+C pada 2026-12-21 setelah Request Changes ditutup. Status ADR diubah menjadi **Accepted** dan ADR-022 didaftarkan di `DESIGN-DECISIONS.md`. Keputusan ini tidak mengubah kode, API, dependency, firmware, ADR Accepted lain, roadmap, atau milestone. B1/B2 tetap ditolak dalam ADR ini dan hanya dapat dibuka melalui ADR/otorisasi terpisah.
 
 ## Referensi lain
 
