@@ -53,6 +53,7 @@ Detail, template evidence record, dan baseline Fase 2B ada di [docs/EVIDENCE-BAS
 | [docs/STATUS-PHASE-2B.md](docs/STATUS-PHASE-2B.md) | Hasil tes, properti, bukti hardware/emulator, milestone. |
 | [docs/TEST-COUNT-PROVENANCE.md](docs/TEST-COUNT-PROVENANCE.md) | Rekonsiliasi angka 61 / 67 / 70 tes lintas revisi dan repo; batas tes host/unit vs firmware produksi. |
 | [docs/REVIEW-PHASE-2B.md](docs/REVIEW-PHASE-2B.md) | Self-review tertulis Fase 2B dan temuan yang tersisa. |
+| [docs/PHASE-2B-REVIEW-ARTIFACT.md](docs/PHASE-2B-REVIEW-ARTIFACT.md) | Dua status terpisah: technical/evidence READY WITH MINOR FINDINGS; governance UNREVIEWED. Backlog dua minor finding. |
 | [docs/EVIDENCE-BASED-RELEASE.md](docs/EVIDENCE-BASED-RELEASE.md) | Lima aturan EBR, template evidence record, baseline. |
 | [docs/PHASE-3A-CONTROL-CORE.md](docs/PHASE-3A-CONTROL-CORE.md) | Desain dan evidence Fase 3A. |
 | [docs/PHASE-3C-TGM-PRODUCTION.md](docs/PHASE-3C-TGM-PRODUCTION.md) | Guidance Phase 3C (sudah dilaksanakan dan ditutup). |
