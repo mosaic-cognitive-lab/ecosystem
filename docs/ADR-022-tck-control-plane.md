@@ -99,11 +99,11 @@ Owner memilih **Opsi A+C** pada 2026-12-21: TCK tetap sebagai kapabilitas contro
 ## Referensi ADR-021 (permanen, dapat diaudit)
 
 - Dokumen: `docs/ADR-021-goal-failure-and-recovery.md`
-- Permanen: [ADR-021 @ commit `a18ba49d369d151365a7a55f9173f8d0304db1f1`](https://github.com/mosaic-cognitive-lab/ecosystem/blob/a18ba49d369d151365a7a55f9173f8d0304db1f1/docs/ADR-021-goal-failure-and-recovery.md)
-- Blob SHA: `957a83d2ce0a2ad5ec81f761da55d70add20c41f`
-- Status di dokumen tersebut: **Accepted**.
+- **Teks Accepted di `main` (provenance aktif):** blob [`beb4e7f8df8119203fb7a7d41279bd4284f3ba64`](https://github.com/mosaic-cognitive-lab/ecosystem/blob/12957039bedae46ead9705c2bf60fee771476451/docs/ADR-021-goal-failure-and-recovery.md), dipublikasikan oleh PR #10 / commit `12957039bedae46ead9705c2bf60fee771476451`. `docs/DESIGN-DECISIONS.md` di `main` kini mengindeks ADR-021 (dan ADR-023), sehingga ADR-021 **dapat** diaudit langsung di `main`.
+- **Provenance historis:** [ADR-021 @ commit `a18ba49d369d151365a7a55f9173f8d0304db1f1`](https://github.com/mosaic-cognitive-lab/ecosystem/blob/a18ba49d369d151365a7a55f9173f8d0304db1f1/docs/ADR-021-goal-failure-and-recovery.md), branch `fase-3b-tgm-design`, blob `957a83d2ce0a2ad5ec81f761da55d70add20c41f` — jejak awal penetapan Accepted; teks sama secara substansi (selisih BOM menurut audit 2026-12-22). Tetap berlaku sebagai rujukan historis, bukan lagi satu-satunya cara mengaudit ADR-021.
+- Status di kedua dokumen tersebut: **Accepted**.
 - Semantik final yang dikutip ADR ini: **A2 + B1 + C1 + D1 + E1** — tanpa cascade, state child tetap, `Failed` terminal, tanpa retry, tanpa cancel, tanpa recovery otomatis. Tidak ada opsi lain yang diklaim Accepted.
-- Catatan: `docs/DESIGN-DECISIONS.md` di `main` hanya memuat sampai ADR-020; karena itu tautan ke `main` tidak dapat mengaudit ADR-021. Rujukan permanen di atas yang berlaku.
+- Koreksi 2026-12-22: catatan lama yang menyatakan `DESIGN-DECISIONS.md` di `main` hanya memuat sampai ADR-020 dan ADR-021 tidak dapat diaudit di `main` **tidak lagi benar** setelah PR #10.
 
 ## Disposisi Review (Request Changes, 2026-12-21)
 
@@ -113,7 +113,7 @@ Owner memilih **Opsi A+C** pada 2026-12-21: TCK tetap sebagai kapabilitas contro
 | 2 | Pemetaan ADR-012 keliru (TCK di Profil C, bukan A/B) | Semua tabel konsekuensi diperbaiki: TCK di Profil C; kompilasi MCU bukan bukti pemakaian A/B. |
 | 3 | Opsi B terlalu luas; kewenangan lifecycle/state belum jelas; perlu analisis ADR-001/002/003/020/021 | Opsi B dipecah B1 (eksekusi) / B2 (orkestrasi), ditambah analisis ADR-001/002/003/020/021 di konsekuensi dan tabel hubungan. |
 | 4 | Konsekuensi tidak simetris (B tidak dibahas; pernyataan nama lama tidak cocok untuk C) | Empat subbagian konsekuensi (A/B/C/A+C) dengan enam aspek identik; pernyataan terminologi diselaraskan per opsi. |
-| 5 | Referensi ADR-021 tidak dapat diaudit di `main` | Tautan permanen ke blob/commit ADR-021 Accepted ditambahkan, dengan blob SHA dan semantik A2+B1+C1+D1+E1. |
+| 5 | Referensi ADR-021 tidak dapat diaudit di `main` (temuan pada saat review 2026-12-21) | Tautan permanen ke blob/commit ADR-021 Accepted ditambahkan, dengan blob SHA dan semantik A2+B1+C1+D1+E1. Catatan 2026-12-22: temuan ini telah terselesaikan oleh PR #10 — ADR-021 kini dapat diaudit langsung di `main` (lihat provenance aktif di atas). |
 
 ## Keputusan Owner (dicatat 2026-12-21)
 
