@@ -18,7 +18,7 @@ Ringkasan milestone, tes, verifikasi properti, bukti hardware/emulator, dan revi
 | Fase 1 - `tar-core` `#![no_std]` zero-heap | Selesai | 7 tes konformansi; `cargo check --target riscv32imc-unknown-none-elf` |
 | Fase 2A - `tar-wire` + `tar-store-host` | Selesai | 4 + 3 tes; WAL tail-truncation, restart, kompaksi |
 | Fase 2B - `tar-edge-c3` + `TNR`/`TNM` | **Selesai** | Lihat hasil tes, properti, dan bukti di bawah |
-| Fase 3 - Kontrol & 3 jalur kognisi | Belum mulai | `TCK`, `TGM`, `TMR`, `TRS`/`TWM`/`TRM` |
+| Fase 3 - Fondasi kontrol & TGM produksi | **Selesai** (3A/3B/3C) | 3A: `tar-control` (`TCK`, `TGM`, `TMR`, `ControlPlane`); 3B: kontrak ADR-021, ditutup oleh pemilik proyek; 3C: 9 tes konformansi permanen, 70 tes workspace. Jalur kognisi nyata `TRS`/`TWM`/`TRM` tidak termasuk penutupan ini. |
 | Fase 4 - Distribusi DCS | Belum mulai | `tar-store-flash`, MQTT/ESP-NOW, sensor ADC, `TAR-Server` |
 | Fase 5 - `TCL` / RSI | Belum mulai | Validasi pengalaman, versioning, rollback |
 
@@ -41,6 +41,8 @@ Rincian gerbang per fase ada di [ROADMAP.md](ROADMAP.md); keputusan ada di [DESI
 - `cargo check -p tar-edge-c3 --target riscv32imc-unknown-none-elf`: lulus.
 - `python scripts/check_phase2b.py` (dari root repo `tar-runtime`): 3 dari 3 cek lulus (Rust workspace, properti edge, cek RISC-V); langkah tes Python ditandai `[skip]` karena repo `experiments` terpisah. Di workspace integrasi historis/monorepo (dengan `experiments/tnr_tnm/tests` tersedia): 4 dari 4 lulus.
 - `cargo run -q -p tar-edge-c3 --example edge_demo`: 10 sampel, 2 alert, 2 frame TCMP 88 byte ter-decode, `SleepUntil` pulih lintas restart.
+
+> Rekonsiliasi angka 61 / 67 / 70 tes (baseline, eksperimen Fase 3B, konformansi Phase 3C) ada di [TEST-COUNT-PROVENANCE.md](TEST-COUNT-PROVENANCE.md). Ketiganya berasal dari revisi berbeda dan tidak dijumlahkan.
 
 ### Python (`experiments`)
 

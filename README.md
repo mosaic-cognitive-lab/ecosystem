@@ -44,13 +44,14 @@ Detail, template evidence record, dan baseline Fase 2B ada di [docs/EVIDENCE-BAS
 | :--- | :--- |
 | [AGENT.md](AGENT.md) | Titik masuk tunggal, indeks dokumen, dan aturan kerja. |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Tiga lapisan, 4 profil deployment MCU-Server, 11 modul, tiga jalur kognisi. |
-| [docs/DESIGN-DECISIONS.md](docs/DESIGN-DECISIONS.md) | ADR-001 s.d. ADR-021 (bahasa, profil MCU, crate, TNR/TNM, EBR, dan TGM). |
+| [docs/DESIGN-DECISIONS.md](docs/DESIGN-DECISIONS.md) | ADR-001 s.d. ADR-023 (bahasa, profil MCU, crate, TNR/TNM, EBR, TGM, TCK control plane, dan koordinasi topologi). |
 | [docs/PROTOCOLS-AND-CONTRACTS.md](docs/PROTOCOLS-AND-CONTRACTS.md) | `TCMP` v0.1, trait `PersistentStore`/`Clock`, `CommitTurn`, payload alert `0x0101`. |
 | [docs/MEMORY-MODEL.md](docs/MEMORY-MODEL.md) | 5 kelas memori, budget MCU, `TNR`/`TNM`/`TCL`, hasil terukur. |
 | [docs/ECOSYSTEM-AND-REFERENCES.md](docs/ECOSYSTEM-AND-REFERENCES.md) | Evaluasi Rust vs C++ vs Zero C#, matriks crate `no_std`, referensi eksternal. |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Peta jalan Fase 0-5 dan gerbang milestone. |
 | [docs/GLOSSARY.md](docs/GLOSSARY.md) | Glosarium akronim dan istilah. |
 | [docs/STATUS-PHASE-2B.md](docs/STATUS-PHASE-2B.md) | Hasil tes, properti, bukti hardware/emulator, milestone. |
+| [docs/TEST-COUNT-PROVENANCE.md](docs/TEST-COUNT-PROVENANCE.md) | Rekonsiliasi angka 61 / 67 / 70 tes lintas revisi dan repo; batas tes host/unit vs firmware produksi. |
 | [docs/REVIEW-PHASE-2B.md](docs/REVIEW-PHASE-2B.md) | Self-review tertulis Fase 2B dan temuan yang tersisa. |
 | [docs/EVIDENCE-BASED-RELEASE.md](docs/EVIDENCE-BASED-RELEASE.md) | Lima aturan EBR, template evidence record, baseline. |
 | [docs/PHASE-3A-CONTROL-CORE.md](docs/PHASE-3A-CONTROL-CORE.md) | Desain dan evidence Fase 3A. |
