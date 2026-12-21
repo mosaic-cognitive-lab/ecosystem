@@ -229,12 +229,15 @@ Batas yang menyertai rekomendasi:
 
 | Item | Status |
 |---|---|
-| Head review | `94967762e3402f53e93fd08ed4d85dc0710a30be` |
-| Substansi review | Pass, dengan satu catatan minor terkait E2 |
-| Rekomendasi | Opsi D |
-| ADR-023 | **Tetap Proposed** |
-| Merge | **Belum diotorisasi** |
-| Implementasi | **Belum diotorisasi** |
+| Head review final | `6736c2c06152286b7625638e10d243900af85610` |
+| Substansi review | **PASS** (verifikasi ulang temuan P2 pada head tersebut; review record 2026-12-21T14:35:03Z di PR #9) |
+| Head review sebelumnya | `94967762e3402f53e93fd08ed4d85dc0710a30be` (minor E2 telah ditangani), `4f69847…`, `e5ca12b…` |
+| Rekomendasi arsitektur | Opsi D — routing internal di `ControlPlane`, koordinasi lintas-node sebagai peran gateway konseptual |
+| ADR-023 | **Tetap Proposed** — review PASS bukan penerimaan ADR |
+| Merge | **Belum diotorisasi** — review PASS bukan otorisasi merge |
+| Implementasi | **Belum diotorisasi** — gateway/transport/protokol/API butuh otorisasi terpisah |
+
+**Pembedaan yang mengikat:** review PASS ≠ ADR Accepted ≠ merge authorized. Keputusan formal owner masih diperlukan dan belum dicatat di bagian "Keputusan Owner".
 
 Catatan E2: absensi koordinasi/transport di source yang diaudit tetap `[FACT-IMPL]` (scoped), sedangkan mekanisme topologi masa depan tetap `[HYP]`; perbaikan level bukti TRS-hardware vs `ControlPlane::route()`-host sudah diterapkan di head review di atas.
 
