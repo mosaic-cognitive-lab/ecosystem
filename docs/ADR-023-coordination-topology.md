@@ -179,7 +179,11 @@ Diagram ini konseptual; bukan desain protokol atau API.
 
 ## 11. Rekomendasi (bukan keputusan)
 
-Saya mengusulkan **Opsi A** — koordinasi bukan modul baru, dan `route()` tidak dianggap sebagai koordinasi lintas-node. **Opsi D** (routing internal + peran koordinator gateway) dapat dipilih bila owner ingin menyatakan peran gateway secara eksplisit; ini **bukan** A+C ADR-022. **Opsi B tidak disarankan** sampai ada bukti SPOF dan desain wewenang. Rekomendasi ini selaras dengan Gate 3, tetapi **tidak membuat ADR-023 otomatis Accepted** — review independen dan keputusan owner tetap terpisah.
+**Catatan historis — rekomendasi awal perancang:** saya mengusulkan **Opsi A** — koordinasi bukan modul baru, dan `route()` tidak dianggap sebagai koordinasi lintas-node. **Opsi D** (routing internal + peran koordinator gateway) kala itu disebut sebagai alternatif bila owner ingin menyatakan peran gateway secara eksplisit; ini **bukan** A+C ADR-022. **Opsi B tidak disarankan** sampai ada bukti SPOF dan desain wewenang. Catatan ini dipertahankan sebagai jejak evaluasi awal dan bukan rekomendasi akhir.
+
+**Rekomendasi arsitektur owner (hasil evaluasi):** setelah peninjauan, owner mengajukan **Opsi D** sebagai rekomendasi — routing internal tetap di `ControlPlane`, sedangkan koordinasi lintas-node ditempatkan pada **peran gateway secara konseptual**. Pergeseran dari A ke D tidak mengubah prinsip bahwa `route()` bukan koordinasi lintas-node; D hanya menyatakan secara eksplisit siapa yang memegang peran koordinasi pada level arsitektur, tanpa menambah modul kelima atau menduplikasi wewenang TCK. Detail alasan, batas, dan status ada di §15.
+
+Kedua rekomendasi di atas adalah **usulan**, bukan penerimaan ADR. Rekomendasi owner tidak otomatis mengotorisasi implementasi, merge, roadmap, atau milestone. ADR-023 tetap **Proposed** sampai keputusan formal dicatat dan disetujui oleh owner. Review independen dan keputusan owner tetap terpisah.
 
 ## 12. Non-goals & batas implementasi
 
@@ -202,7 +206,7 @@ Saya mengusulkan **Opsi A** — koordinasi bukan modul baru, dan `route()` tidak
 
 ## 15. Status review dan rekomendasi owner (2026-12-21)
 
-**Rekomendasi owner: Opsi D — routing internal + peran koordinator gateway.** Ini adalah **rekomendasi**, bukan keputusan Accepted; bagian "Keputusan Owner" di bawah tetap belum dicentang.
+**Rekomendasi owner: Opsi D — routing internal + peran koordinator gateway.** Ini adalah **usulan keputusan arsitektur**, bukan penerimaan ADR atas nama owner dan bukan keputusan Accepted. Bagian "Keputusan Owner" di bawah tetap belum dicentang sampai owner mencatat dan menyetujui keputusan formal.
 
 Alasan yang disampaikan owner:
 1. Mempertahankan TCK sebagai control-plane capability sesuai ADR-022.
