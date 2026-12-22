@@ -106,22 +106,26 @@ The agent's response should be a separate result record associated with the immu
 
 A result status is not itself proof of success. Completion is accepted only when the stated success criteria and required evidence have been evaluated by the appropriate authority.
 
-## 4. Immutable contract rule — selected direction A
+## 4. Immutable contract and issuer authorization — selected direction A
 
-**Once issued, a contract is immutable for its lifetime.**
+**An issued contract is immutable for its lifetime.** Immutability protects the terms that were authorized; it does not prove that the issuer was entitled to authorize them.
 
-- The issuer, assignee, or executing agent must not edit the issued contract in place.
-- An agent cannot modify its own objective, authority, constraints, budget, or expiry.
-- If requirements change, the authorized issuer evaluates the change and issues a new contract.
-- The replacement contract receives a new identity and explicitly references the prior contract using a relation such as `supersedes`.
-- The prior contract and its execution history remain available for audit; replacement does not rewrite history.
-- A replacement contract does not automatically inherit or expand permissions. Its authority must be independently valid under the issuer's own authority and governing policy.
+- Before issuance is accepted, the issuer must be authenticated and its authority checked against the governing policy and the scope it received.
+- The issuer may grant only authority it currently holds and is explicitly permitted to delegate. Possession of a credential or ability to reach a node is not, by itself, proof of delegation authority.
+- The issued record binds the issuer, assignee, intended audience/target, contract identity and version, scope, authority, constraints, budget, validity window, and parent/replacement relationships. The exact integrity and authentication mechanism is intentionally unspecified here.
+- The execution side must reject a contract when issuer identity or authority cannot be validated, required fields are absent, the target does not match, the contract is outside its validity window, or its authority exceeds the issuer's permitted scope.
+- The issuer, assignee, or executing agent must not edit issued terms in place. In particular, an agent cannot modify its own objective, authority, constraints, budget, expiry, or delegation allowance.
+- A change requires a newly issued contract with a new identity and an explicit relation such as `supersedes`. The replacement must pass issuer-authorization checks independently; it does not inherit permissions merely because it references an earlier contract.
+- A replacement may narrow authority. Any expansion requires a separately valid authorization from an issuer whose own authority covers that expansion. No agent may authorize its own elevation.
+- The prior contract and its execution history remain auditable. Supersession does not rewrite history or retroactively legitimize actions taken under the old contract.
 
-Immutability applies to the issued contract content, not to its lifecycle status or separately recorded execution events. Status transitions and audit events are append-only records associated with the contract; they do not rewrite its terms.
+Immutability applies to issued contract content, not lifecycle status or separately recorded execution events. Lifecycle transitions and audit events are append-only records associated with the immutable contract. A content digest or equivalent integrity reference is a possible design aid, not a defined cryptographic protocol in this proposal.
+
+**Issuer authorization is a chain, not a self-asserted field.** A validator needs to establish who issued the contract, what policy/parent authorization permits that issuer to delegate, which assignee and target the authorization covers, and whether the contract remains valid. If any required link cannot be established, the contract must not authorize new work. The credential format, trust-root model, key rotation, and cryptographic protocol remain open design work.
 
 ## 5. Authority model
 
-Expertise, confidence, voting weight, or successful past behavior does not grant additional authority.
+Expertise, confidence, voting weight, successful past behavior, or possession of a credential does not grant additional authority.
 
 For discussion, distinguish:
 
@@ -130,35 +134,52 @@ For discussion, distinguish:
 3. **Execution authority** — perform explicitly authorized actions.
 4. **Policy authority** — define or change governing policy; reserved to designated human governance or a separately authorized governance process.
 
-An agent cannot promote itself between these levels. A delegator cannot grant authority it does not possess. Child contracts must remain within the effective scope of their parent contract and applicable policy.
+An agent cannot promote itself between these levels. A delegator cannot grant authority it does not possess. The effective authority of a child is the intersection of: (a) the parent authority explicitly marked as delegable, (b) the issuer's own current authority, and (c) applicable governing policy and local safety constraints. A more permissive child field cannot override a narrower parent or policy boundary.
 
-## 6. Contract lifecycle — proposed states
+A validator must check authority at issuance/acceptance and again at the point where freshness matters for an action. A previously valid contract is not an unconditional guarantee that every later action remains authorized, especially after expiry, revocation, policy change, or loss of required coordination.
 
-The following lifecycle is a proposal for evaluation, not an adopted state machine.
+## 6. Contract lifecycle — proposed states and transitions
 
-| State | Meaning |
-|---|---|
-| Draft | Being prepared; not yet an authorization |
-| Issued | Immutable contract created and made available to its assignee |
-| Active | Execution has begun within its terms |
-| Completed | Success criteria satisfied and result returned |
-| Partial | Some useful result returned, but success criteria not fully met |
-| Failed | Execution could not complete as required |
-| Escalated | Review or authorization is required from an appropriate authority |
-| Expired | Deadline/expiry reached; no new work may begin under it |
-| Revoked | Authorization withdrawn by an authorized issuer/policy mechanism |
-| Superseded | Replaced by a newer contract; no new work may begin under the old contract |
+The following is a proposed lifecycle model for review, not an adopted state machine. Contract lifecycle state is distinct from TGM goal state; this proposal does not change ADR-021.
 
-Terminal-state semantics, permitted transitions, and whether an already-running action can be safely interrupted on expiry/revocation require explicit design. A status label alone is not an enforcement mechanism.
+| State | Meaning | Proposed transition rule |
+|---|---|---|
+| Draft | Being prepared; grants no authority | May be edited or discarded; may move to Issued only after issuer authorization and integrity checks |
+| Issued | Immutable authorization created for its assignee | May move to Active, Rejected, Expired, Revoked, or Superseded |
+| Active | Work has begun within the contract | May move to Completed, Partial, Failed, Escalated, Expired, Revoked, or Superseded |
+| Escalated | Work is paused pending a decision or additional authority | May return to Active only if the same contract remains valid and no terms change; otherwise terminate and issue a replacement |
+| Completed | Success criteria and required evidence have been evaluated as satisfied | Terminal |
+| Partial | A partial result is recorded; the contract does not authorize additional work | Terminal; further work requires a new contract |
+| Failed | Work ended without satisfying the success criteria | Terminal |
+| Rejected | Assignee/validator declined the contract before execution | Terminal |
+| Expired | Validity window ended; no new work is authorized | Terminal |
+| Revoked | An authorized issuer/policy mechanism withdrew authorization | Terminal |
+| Superseded | A replacement contract was validly issued and this contract is no longer current | Terminal |
+
+Additional transition invariants:
+
+- No transition may change the immutable contract terms.
+- Terminal states do not reopen. A new attempt or changed requirement needs a new contract linked to the prior one.
+- Expiry, revocation, and supersession block starting new work. They also trigger the applicable in-flight action policy; they do not imply that an unsafe abrupt interruption is always correct.
+- Escalated is a paused state, not permission to continue beyond the existing authority. A human response that changes scope or authority requires a new contract.
+- A result label such as `completed` is not proof by itself. The required success criteria and evidence must be evaluated by the designated authority.
+- Conflicting terminal events must be resolved by a deterministic, auditable rule. Revocation must not be overwritten by a later-arriving completion message; the event history and actual action timeline must both be retained.
+
+The state machine must define event ordering, duplicate/replayed events, clock uncertainty, and concurrent updates before implementation. Those mechanics are not specified here.
 
 ## 7. Delegation and parent-child contracts
 
-- Delegation creates a distinct child contract with its own identity and bounded scope.
-- The child references its parent; the parent records the delegation relationship.
-- The child objective, authority, and resource budget must be no broader than the parent permits.
-- The child cannot delegate further unless its contract explicitly allows bounded sub-delegation.
-- Parent completion, expiry, revocation, or supersession must have explicitly defined effects on child contracts; no implicit cascade should be assumed.
-- The lifecycle must preserve provenance across nodes and gateways.
+- Delegation creates a distinct child contract with its own identity, issuer, assignee, scope, authority, resource budget, validity window, and audit lineage.
+- The child references its parent; the parent records the delegation relationship where the system architecture supports it.
+- A child may receive only the intersection of the parent's explicitly delegable authority, the issuer's authority, and governing policy. The child cannot broaden any of these boundaries.
+- Delegation must be explicitly enabled. The child cannot delegate further by default; if allowed, maximum depth, child count, aggregate resource budget, and permitted authority must be bounded.
+- Child resource use counts against the parent's delegation/resource budget. A child cannot create unbounded work by recursively delegating.
+- Parent completion does not automatically fail or mutate child TGM state. Consistent with ADR-021, no implicit cascading state mutation is introduced here. However, a child must not start new work merely because its own local state says Active if its authorization depends on a parent that is no longer valid.
+- On parent expiry, revocation, or supersession, dependent child authorization becomes **stale pending revalidation**. The child must stop starting new work and enter a locally safe paused/blocked condition until an authorized validator determines whether it remains valid, must terminate, or requires a newly issued contract. No automatic child-state cascade is implied.
+- If the child is disconnected and cannot establish current parent/issuer authorization, it must apply the offline rules in Section 9; it must not infer that the parent remains valid.
+- In-flight physical or external actions require action-specific stop/compensation rules. The contract model alone cannot guarantee that an already-issued command can be recalled.
+
+This separates two concerns: authorization validity determines whether work may proceed; TGM lifecycle semantics determine goal-state mutation. The former must not silently rewrite the latter.
 
 ## 8. Completion, evidence, and conflicts
 
@@ -170,9 +191,22 @@ A simulation is evidence about a model under stated assumptions, not proof that 
 
 ## 9. Stop, expiry, revocation, and offline behavior
 
-Contracts must define expiry, budget exhaustion, interruption, and escalation behavior. An expired, revoked, or superseded contract must not authorize new work. Handling of in-flight actions requires explicit interruption and safe-state semantics.
+**A disconnected MCU cannot know that a revocation occurred after it went offline.** The design must state this limitation honestly; revocation cannot be described as instantaneous on an unreachable node.
 
-A disconnected node must not infer new permissions or extend an expired contract. What it may safely finish, buffer, or report while offline must be specified by the applicable contract and offline policy. Revocation propagation and stale-contract handling are open design issues, not assumed capabilities.
+Proposed conservative rules for evaluation:
+
+1. **No validity extension while offline.** A node must never extend a contract's expiry, renew a lease, or infer new permissions from cached state.
+2. **Freshness-bound authorization.** Any action requiring current issuer, parent, or policy status must be withheld unless the node can establish that status within a defined freshness window.
+3. **Short bounded offline lease, if allowed.** Offline operation may be permitted only when a separately authorized policy explicitly allows a limited lease, with a finite validity bound, narrowly scoped actions, and a defined maximum stale-revocation exposure. The lease does not mean revocation is known; it defines an accepted risk window.
+4. **Risk-based fail-closed behavior.** High-impact, irreversible, security-sensitive, or rights-affecting actions require current authorization and must fail closed when freshness cannot be established. Offline work, if permitted, should be limited to pre-authorized, low-risk, bounded and preferably reversible actions.
+5. **Expiry and clock uncertainty.** If the node cannot reliably determine whether the contract/lease is still valid (including clock rollback, missing trusted time, or excessive drift), it must not start actions whose authorization depends on that time. A monotonic-time strategy, trusted-time source, or conservative local expiry policy is an open design choice.
+6. **Reconnect and reconciliation.** Before resuming new work after reconnect, the node must reconcile contract status, revocation/supersession information, parent validity, and relevant policy version. Buffered events must retain their original event time/order where available and must not be replayed as fresh authorization.
+7. **In-flight actions.** Expiry or revocation prevents new actions. For an action already in progress, the applicable contract/policy must define whether to stop immediately, reach a safe checkpoint, compensate, or isolate. This behavior must be action-specific and auditable; no universal safe interruption can be assumed.
+8. **Local safe behavior.** If authorization freshness is unavailable, the node may perform only a separately pre-authorized safe-state action that does not itself require the missing authorization. It must not invent a fallback permission.
+
+The owner must choose an acceptable maximum offline authorization window by action-risk class. If no bounded stale-authorization risk is acceptable for a class of action, that class requires online/fresh validation and is unavailable while disconnected.
+
+Possible future mechanisms include signed revocation records, policy/issuer epochs, bounded leases, and gateway-assisted status checks. These are design options only: this proposal does not select a cryptographic protocol, guarantee delivery, or claim that TAR/TCK currently implements revocation propagation.
 
 ## 10. Audit record
 
@@ -202,15 +236,20 @@ Relevant accepted decisions: [ADR-021](ADR-021-goal-failure-and-recovery.md), [A
 
 ## 12. Open design questions
 
-1. Which component validates contract authenticity and authority before execution?
-2. What exact state transitions are permitted, and which are terminal?
-3. What happens to in-flight child work when a parent expires, is revoked, or is superseded?
-4. Which actions must be interrupted immediately, and which require safe completion/compensation?
-5. How are revocation and supersession propagated to offline nodes?
-6. What is the minimum contract representation for ESP32-C3-class devices?
-7. Which audit data stays on an MCU, and which may be retained by a gateway or server?
-8. How are clocks, expiry, replay protection, and stale contracts handled when nodes are disconnected?
-9. Which contract fields are mandatory for every delegation, including fast reflex paths?
+1. Which component validates issuer identity, delegation authority, target binding, and contract integrity before execution?
+2. What trust-root, credential lifecycle, key rotation, and policy-version model should be used? Which parts must be verifiable offline?
+3. What maximum offline lease, if any, is acceptable for each action-risk class, and which actions must always require fresh online authorization?
+4. What trusted-time or monotonic-time assumptions can be made on ESP32-C3-class devices, and what is the safe behavior when time is uncertain?
+5. How are revocation, supersession, issuer disablement, and policy changes represented and reconciled after reconnect?
+6. What happens to each class of in-flight child action when a parent expires, is revoked, or is superseded?
+7. Which child contracts may remain valid independently after parent completion, and how is that independence explicitly authorized?
+8. What are the exact permitted transitions, event ordering rules, duplicate/replay handling, and conflict precedence for lifecycle events?
+9. What is the minimum contract representation and validation footprint for ESP32-C3-class devices?
+10. Which audit data stays on an MCU, and which may be retained by a gateway or server without losing attribution?
+11. Which fields and freshness checks are mandatory for every delegation, including fast reflex paths?
+12. How should aggregate parent/child resource budgets and delegation depth/count be represented and enforced?
+
+These questions must be answered before treating the proposal as a protocol or implementation specification.
 
 ## 13. Non-goals
 
