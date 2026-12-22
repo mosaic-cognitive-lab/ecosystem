@@ -156,6 +156,10 @@ Consider a hypothetical TCS receiving an anomaly signal in a high-impact service
 
 This scenario illustrates the principles only; it does not define a product requirement, integration, or executable workflow.
 
+## 4.1 Agent contracts and bounded delegation
+
+The companion [TCS Agent Contract & Lifecycle proposal](TCS-AGENT-CONTRACT-PROPOSAL.md) develops the formal interaction boundary for multi-agent work. Its current discussion direction is an **immutable issued contract**: changes require a newly issued contract that references the prior one, while preserving the original terms and audit history. This is a proposal for owner evaluation, not an accepted ADR, production protocol, or implementation authorization. Contract authority must remain bounded by the issuer's own authority and the governing policy; no agent may expand its own permissions.
+
 ## 5. Relationship to existing MOSAIC architecture and accepted decisions
 
 This proposal is intended to be cross-cutting rather than a new runtime component. It does not amend accepted decisions:
