@@ -1,4 +1,4 @@
-# TCS Agent Contract & Lifecycle — Proposal
+# TCS Agent Contract v0.1 & Lifecycle — Proposal
 
 > **Status: PROPOSED / FOR OWNER EVALUATION**
 >
@@ -42,6 +42,69 @@ A contract record should identify, as applicable:
 | Termination conditions | Conditions that require stopping |
 
 Implementations may use compact representations on constrained nodes, but must preserve the meaning of the applicable authority and safety constraints.
+
+### 3.1 Proposed v0.1 contract template
+
+The following is a human-readable review template, not a wire format or implementation schema. Fields marked optional may be omitted only when they are genuinely inapplicable; required safety and authority fields must not be silently defaulted.
+
+```yaml
+contract:
+  id: "<unique-contract-id>"
+  version: "0.1"
+  parent_contract: null
+  issuer: "<authorized-issuer>"
+  assignee: "<agent-identity>"
+
+  objective: "<specific intended outcome>"
+  context:
+    inputs: []
+    assumptions: []
+
+  scope:
+    permitted_tasks: []
+    excluded_tasks: []
+
+  authority:
+    advisory: []
+    decision: []
+    execution: []
+    policy: [] # normally empty for delegated agents
+
+  constraints: []
+  budget:
+    deadline: null
+    compute_or_tokens: null
+    memory: null
+    energy: null
+    network: null
+    max_iterations: null
+    max_delegations: 0
+
+  success_criteria: []
+  evidence_requirements: []
+  expiry: null
+  escalation_policy: []
+  termination_conditions: []
+```
+
+The template deliberately separates authority categories from the task objective. A field being present does not grant permission by itself: the issuer must be authorized to delegate it, and the receiving execution environment must validate it.
+
+### 3.2 Proposed result envelope
+
+The agent's response should be a separate result record associated with the immutable contract, rather than an edit to the contract:
+
+| Result field | Meaning |
+|---|---|
+| Contract ID | Identifies the contract being answered |
+| Status | `completed`, `partial`, `failed`, `rejected`, or `escalated` |
+| Result | Findings, output, or proposed outcome |
+| Evidence | Supporting observations, references, tests, or verification |
+| Assumptions | Conditions on which the result depends |
+| Uncertainty | Unresolved questions and confidence limitations |
+| Resource usage | Actual consumption compared with the budget |
+| Recommended next step | Optional follow-up recommendation |
+
+A result status is not itself proof of success. Completion is accepted only when the stated success criteria and required evidence have been evaluated by the appropriate authority.
 
 ## 4. Immutable contract rule — selected direction A
 
