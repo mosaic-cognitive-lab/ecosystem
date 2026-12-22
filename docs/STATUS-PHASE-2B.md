@@ -72,8 +72,9 @@ Detail: [`tnr_tnm/results.md`](https://github.com/mosaic-cognitive-lab/experimen
 | Screenshot emulator | `crates/tar-edge-c3/evidence/edge-trace-wake.png`, `edge-cold-boot-top.png`, `edge-wake-bottom.png` | Tampilan emulator saat cold boot dan wake |
 | Serial board COM3 | `crates/tar-edge-c3/evidence/com3-serial.txt`, `com3-reopen.txt` | Cold-boot trace lengkap + 2 alert + `SLEEP_UNTIL` pada board fisik |
 | Re-enumerasi USB board | `crates/tar-edge-c3/evidence/com3-pnp-wake.txt` | COM3 hilang ~500 ms lalu muncul lagi ~2283 ms setelah deep sleep |
+| Wake UART langsung di board | [`crates/tar-edge-c3/evidence/edge-phase3b-hw-c3-wake-uart.txt`](https://github.com/mosaic-cognitive-lab/tar-runtime/blob/161746610c0d098b3f56bc5e5f68e10896af80ff/crates/tar-edge-c3/evidence/edge-phase3b-hw-c3-wake-uart.txt) (commit `161746610c0d098b3f56bc5e5f68e10896af80ff`) | Post-baseline: `Result: PASS`; heartbeat wake `2/25`–`25/25` dan `idle after wake` tertangkap via Win32 `CreateFile` dengan DTR/RTS disabled (tanpa reset saat buka), setelah USB drop/re-enum. Raw trace tidak memuat `1/25`. Terikat pada commit `1617466`, bukan `blob/main` yang bisa bergerak |
 
-Batas jujur: wake UART di board fisik belum tertangkap karena membuka COM3 mengirim `USB_UART_CHIP_RESET` (rst 0x15) sehingga board cold-boot ulang. Urutan wake dibuktikan di emulator dan transisi USB PnP. Tidak ada Wi-Fi/MQTT, tidak ada `tar-store-flash`, sensor masih feed sintetis.
+Batas jujur: wake UART kini **tertangkap** pada commit `161746610c0d098b3f56bc5e5f68e10896af80ff` (lihat baris di atas). Catatan lama "belum tertangkap" berlaku hanya untuk revisi Fase 2B (2026-12-20), sebelum pembaca no-reset dibuat; membuka COM3 dengan cara lama tetap mengirim `USB_UART_CHIP_RESET` (rst 0x15). Urutan wake di revisi Fase 2B dibuktikan di emulator dan transisi USB PnP. Tidak ada Wi-Fi/MQTT, tidak ada `tar-store-flash`, sensor masih feed sintetis.
 
 ## Review
 
